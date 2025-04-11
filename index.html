@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gerador de Card de Chamado</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="index.js" defer></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Gerador de Card de Chamado</h1>
+      <div class="form-group">
+        <label for="cidade">Cidade</label>
+        <input type="text" id="cidade" />
+      </div>
+      <div class="form-group">
+        <label for="tecnologia">Tecnologia</label>
+        <select id="tecnologia">
+          <option value="">Selecione</option>
+          <option value="Fibra">Fibra</option>
+          <option value="Rádio">Rádio</option>
+        </select>
+      </div>
+      <div id="fibraFields" class="hidden">
+        <div class="form-group">
+          <label for="setor">Setor</label>
+          <input type="text" id="setor" />
+        </div>
+        <div class="form-group">
+          <label for="poncto">PON/CTO</label>
+          <select id="poncto">
+            <option value="">Selecione</option>
+            <option value="PON">PON</option>
+            <option value="CTO">CTO</option>
+            <option value="SETOR_INTEIRO">SETOR INTEIRO</option>
+          </select>
+        </div>
+        <div class="form-group hidden" id="valorGroup">
+          <label for="valorPonCto" id="valorLabel">Valor</label>
+          <input
+            type="text"
+            id="valorPonCto"
+            placeholder="Digite o nome da PON ou CTO"
+          />
+        </div>
+        <div class="form-group">
+          <label for="localizacao">Localização</label>
+          <input type="text" id="localizacao" />
+        </div>
+      </div>
+      <div id="radioFields" class="hidden">
+        <div class="form-group">
+          <label for="pontoAcesso">Ponto de Acesso</label>
+          <input type="text" id="pontoAcesso" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="ocorrencia">Ocorrência</label>
+        <select id="ocorrencia">
+          <option value="">Selecione</option>
+          <option value="SINAL BAIXO">SINAL BAIXO</option>
+          <option value="SEM SINAL">SEM SINAL</option>
+          <option value="TROCA DE POSTE">TROCA DE POSTE</option>
+          <option value="CTO SEM TAMPA">CTO SEM TAMPA</option>
+          <option value="CTO SEM NOMENCLATURA">CTO SEM NOMENCLATURA</option>
+          <option value="FIBRA ROMPIDA">FIBRA ROMPIDA</option>
+          <option value="INDISPONIVEL">INDISPONIVEL</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="afetados">Clientes Afetados</label>
+        <input type="text" id="afetados" />
+      </div>
+      <div class="form-group">
+        <label for="observacao">Observação</label>
+        <textarea id="observacao"></textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="gerarCard()">Gerar Card</button>
+        <button class="btn-secondary" onclick="limparCampos()">Limpar</button>
+        <button class="btn-copy" onclick="copiarCard()">Copiar</button>
+      </div>
+      <div id="cardOutput"></div>
+    </div>
+  </body>
+</html>

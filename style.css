@@ -1,0 +1,94 @@
+* {
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: linear-gradient(135deg, #8b0000, #b22222, #8b0000);
+
+  padding: 1rem;
+  color: #000000;
+}
+h1 {
+  text-align: center;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: #fff;
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.form-group {
+  margin-bottom: 0.8rem;
+}
+label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+textarea {
+  resize: vertical;
+}
+.btn-group {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+button {
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.btn-primary {
+  background-color: #007bff;
+  color: white;
+}
+.btn-primary:hover {
+  background-color: #0056b3;
+}
+.btn-secondary {
+  background-color: #6c757d;
+  color: white;
+}
+.btn-secondary:hover {
+  background-color: #545b62;
+}
+.btn-copy {
+  background-color: #28a745;
+  color: white;
+}
+.btn-copy:hover {
+  background-color: #218838;
+}
+#cardOutput {
+  margin-top: 1.2rem;
+  padding: 0.8rem;
+  background-color: #dadadb;
+  border-radius: 6px;
+  min-height: 100px;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+}
+.hidden {
+  display: none;
+}
