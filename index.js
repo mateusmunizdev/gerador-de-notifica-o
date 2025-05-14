@@ -169,3 +169,94 @@ function limparCampos() {
   valorGroup.classList.add("hidden");
   localStorage.removeItem("cardChamado");
 }
+
+const btnMudarCard = document.querySelectorAll(".mudarCard");
+btnMudarCard.forEach((btn) =>
+  btn.addEventListener("click", function () {
+    const container = document.querySelector(".container");
+    const containerCard = document.querySelector(".container-telegram");
+    container.classList.toggle("hidden");
+    containerCard.classList.toggle("hidden");
+  })
+);
+
+const chamado = document.getElementById("chamado");
+const protocolo = document.getElementById("div-protocolo");
+
+chamado.addEventListener("change", () => {
+  const valorChamado = chamado.value;
+  console.log(valorChamado);
+
+  if (valorChamado === "SIM") {
+    protocolo.classList.remove("hidden");
+  } else {
+    protocolo.classList.add("hidden");
+  }
+});
+
+function gerarCardTelegram() {
+  const descriTelegram = document.getElementById("descricao").value.trim();
+  const npAtiva = document.getElementById("np-ativa").value;
+  const chamadoTelegram = document.getElementById("chamado").value;
+  const protocolo = document.getElementById("protocolo").value.trim();
+  const status = document.getElementById("status").value;
+  const afetadosTelegram = document
+    .getElementById("afetados-telegram")
+    .value.trim();
+  console.log(afetados);
+  const supervisor = document.getElementById("supervisor").value;
+
+  if (!descriTelegram || !npAtiva || !chamadoTelegram || !status) {
+    alert("Preencha todos os campos obrigatórios.");
+    return;
+  }
+
+  let cardTelegram = "";
+
+  if (chamadoTelegram === "NÃO") {
+    cardTelegram =
+      `DESCRIÇÃO: ${descriTelegram}\n` +
+      `N.P ATIVA: ${npAtiva}\n` +
+      `CHAMADO: ${chamadoTelegram}\n` +
+      `STATUS: ${status}\n` +
+      `CLIENTES AFETADOS: ${afetadosTelegram}\n` +
+      `SUPERVISOR: ${supervisor}`;
+  } else {
+    cardTelegram =
+      `DESCRIÇÃO: ${descriTelegram}\n` +
+      `N.P ATIVA: ${npAtiva}\n` +
+      `CHAMADO: ${chamadoTelegram}\n` +
+      `PROTOCOLO: ${protocolo}\n` +
+      `STATUS: ${status}\n` +
+      `CLIENTES AFETADOS: ${afetadosTelegram}\n` +
+      `SUPERVISOR: ${supervisor}`;
+  }
+
+  document.getElementById("cardOutput-telegram").textContent = cardTelegram;
+}
+
+function limparCamposTelegram() {
+  document
+    .querySelectorAll(
+      "#descricao, #np-ativa, #chamado, #protocolo, #status, #afetados-telegram"
+    )
+    .forEach((ele) => (ele.value = ""));
+  document.getElementById("cardOutput-telegram").textContent = "";
+  document.getElementById("div-protocolo").classList.add("hidden");
+}
+
+function copiarCardTelegram() {
+  const cardTextTelegram = document.getElementById(
+    "cardOutput-telegram"
+  ).textContent;
+  if (!cardTextTelegram.trim()) return;
+
+  navigator.clipboard.writeText(cardTextTelegram).then(
+    () => {
+      alert("Card Telegram copiado com sucesso!");
+    },
+    (err) => {
+      alert("Erro ao copiar o card Telegram.");
+    }
+  );
+}

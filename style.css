@@ -11,9 +11,12 @@ body {
   color: #000000;
 }
 h1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   text-align: center;
   margin-bottom: 1rem;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
 }
 .container {
   max-width: 500px;
@@ -80,7 +83,8 @@ button {
 .btn-copy:hover {
   background-color: #218838;
 }
-#cardOutput {
+#cardOutput,
+#cardOutput-telegram {
   margin-top: 1.2rem;
   padding: 0.8rem;
   background-color: #dadadb;
