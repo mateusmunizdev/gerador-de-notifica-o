@@ -37,7 +37,8 @@ label {
 }
 input,
 select,
-textarea {
+textarea,
+#supervisor {
   width: 100%;
   padding: 0.6rem;
   border: 1px solid #ccc;

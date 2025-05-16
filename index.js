@@ -220,7 +220,7 @@ function gerarCardTelegram() {
       `CHAMADO: ${chamadoTelegram}\n` +
       `STATUS: ${status}\n` +
       `CLIENTES AFETADOS: ${afetadosTelegram}\n` +
-      `SUPERVISOR: ${supervisor}`;
+      `SUPERVISOR: @`;
   } else {
     cardTelegram =
       `DESCRIÇÃO: ${descriTelegram}\n` +
@@ -229,7 +229,7 @@ function gerarCardTelegram() {
       `PROTOCOLO: ${protocolo}\n` +
       `STATUS: ${status}\n` +
       `CLIENTES AFETADOS: ${afetadosTelegram}\n` +
-      `SUPERVISOR: ${supervisor}`;
+      `SUPERVISOR: @`;
   }
 
   document.getElementById("cardOutput-telegram").textContent = cardTelegram;
