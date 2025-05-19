@@ -6,9 +6,11 @@
 }
 body {
   background: linear-gradient(135deg, #005f1d, #22b24d, #005f1d);
-
-  padding: 1rem;
   color: #000000;
+  display: flex;
+  height: auto;
+  min-height: 100vh;
+  padding: 2rem 1rem;
 }
 h1 {
   display: flex;
@@ -17,9 +19,11 @@ h1 {
   text-align: center;
   margin-bottom: 1rem;
   font-size: 1.3rem;
+  gap: 1rem;
 }
 .container {
   max-width: 500px;
+  height: auto;
   margin: auto;
   background: #fff;
   padding: 1rem;
