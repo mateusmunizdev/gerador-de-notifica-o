@@ -242,7 +242,7 @@ SUPERVISOR: @
         </div>
 
         {/* Layout Grid */}
-        <div className="flex gap-4">
+        <div className="flex flex-col md:flex-row gap-4">
           {/* Formulário - Ocupa 2 colunas */}
           <div className=" flex-2 lg:col-span-2">
             <div className="bg-white/10 backdrop-blur-lg rounded-xl p-5 shadow-2xl border border-white/20 animate-slideInLeft">
