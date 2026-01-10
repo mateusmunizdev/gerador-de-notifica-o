@@ -17,6 +17,8 @@ import {
   Phone,
   ChartBarDecreasing,
   Tag,
+  Network,
+  User,
 } from "lucide-react";
 
 const Card = () => {
@@ -30,6 +32,7 @@ const Card = () => {
   const [ocorrencia, setOcorrencia] = useState("");
   const [qtdAfetados, setQtdAfetados] = useState("");
   const [observacao, setObservacao] = useState("");
+  const [setor, setSetor] = useState("");
 
   const [descricaoTelegram, setDescricaoTelegram] = useState("");
   const [npAtiva, setNpAtiva] = useState("");
@@ -47,6 +50,7 @@ const Card = () => {
     setOcorrencia("");
     setQtdAfetados("");
     setObservacao("");
+    setSetor("");
   };
 
   const limparTelegram = () => {
@@ -58,19 +62,30 @@ const Card = () => {
     setClientesAfetados("");
   };
 
-  const cabecalho = `${cidade.toUpperCase()} - ${redeAfetada} - ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
+  let cabecalho = ``;
+
+  if (redeAfetada === "SETOR") {
+    cabecalho = `${cidade.toUpperCase()} - ${redeAfetada} ${setor.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
+  } else if (redeAfetada === "CTO") {
+    cabecalho = `${cidade.toUpperCase()} - ${redeAfetada} -  ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
+  } else if (redeAfetada === "PON") {
+    cabecalho = `${cidade.toUpperCase()} - SETOR ${setor.toUpperCase()} -  ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
+  } else if (tipoConexao === "radio") {
+    cabecalho = `${cidade.toUpperCase()} - ${redeAfetada} -  ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
+  }
 
   const handleSubmitDesk = (e) => {
     e.preventDefault();
     if (
       !cidade.trim() ||
-      !tipoConexao.trim() ||
-      !redeAfetada.trim() ||
-      !descricaoRede.trim() ||
+      !tipoConexao ||
+      !redeAfetada ||
+      (redeAfetada === "SETOR" && !setor.trim()) ||
+      (redeAfetada !== "SETOR" && !descricaoRede.trim()) ||
       !localizacao.trim() ||
-      !ocorrencia.trim()
+      !ocorrencia
     ) {
-      toast.warn("Preencha todos os campos obrigatorios");
+      toast.warn("Preencha todos os campos obrigatórios");
       return;
     }
 
@@ -79,13 +94,6 @@ const Card = () => {
     if (observacao === "") {
       cardDesk =
         `${cabecalho}\n` +
-        `${saudacoes()}, por gentileza realizar a tratativa da ocorrência acima:\n` +
-        `Localização: ${localizacao}\n` +
-        `Clientes afetados: ${qtdAfetados}\n` +
-        `Evidências em anexo:`;
-    } else if (tipoConexao === "radio") {
-      cardDesk =
-        `${cidade.toUpperCase()} - ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}\n` +
         `${saudacoes()}, por gentileza realizar a tratativa da ocorrência acima:\n` +
         `Localização: ${localizacao}\n` +
         `Clientes afetados: ${qtdAfetados}\n` +
@@ -110,40 +118,61 @@ const Card = () => {
   const handleSubmitTelegram = (e) => {
     e.preventDefault();
 
-    if (
-      !descricaoTelegram.trim() ||
-      !npAtiva.trim() ||
-      !chamado.trim() ||
-      !status.trim()
-    ) {
-      toast.warning("Preencha todos os campos obrigatorios");
+    if (!descricaoTelegram.trim()) {
+      toast.warning("Informe a descrição");
       return;
     }
 
-    let cardTelegram = "";
+    if (!npAtiva) {
+      toast.warning("Informe o status da N.P");
+      return;
+    }
 
-    if (chamado === "NÃO") {
-      cardTelegram =
-        `DESCRIÇÃO: ${descricaoTelegram}\n` +
-        `N.P ATIVA: ${npAtiva}\n` +
-        `CHAMADO: ${chamado}\n` +
-        `STATUS: ${status}\n` +
-        `CLIENTES AFETADOS: ${clientesAfetados}\n` +
-        `SUPERVISOR: @`;
+    if (!chamado) {
+      toast.warning("Informe o status do chamado");
+      return;
+    }
+
+    if (chamado === "SIM" && !protocolo.trim()) {
+      toast.warning("Informe o protocolo do chamado");
+      return;
+    }
+
+    if (!status) {
+      toast.warning("Informe o status");
+      return;
+    }
+
+    if (!clientesAfetados.trim()) {
+      toast.warning("Informe a quantidade de clientes afetados");
+      return;
+    }
+    let cardTelegram = ``;
+
+    if (chamado === "SIM") {
+      cardTelegram = `
+DESCRIÇÃO: ${descricaoTelegram}
+N.P ATIVA: ${npAtiva}
+CHAMADO: ${chamado}
+PROTOCOLO: ${protocolo}
+STATUS: ${status}
+CLIENTES AFETADOS: ${clientesAfetados}
+SUPERVISOR: @
+`.trim();
     } else {
-      cardTelegram =
-        `DESCRIÇÃO: ${descricaoTelegram}\n` +
-        `N.P ATIVA: ${npAtiva}\n` +
-        `CHAMADO: ${chamado}\n` +
-        `PROTOCOLO: ${protocolo}\n` +
-        `STATUS: ${status}\n` +
-        `CLIENTES AFETADOS: ${clientesAfetados}\n` +
-        `SUPERVISOR: @`;
+      cardTelegram = `
+DESCRIÇÃO: ${descricaoTelegram}
+N.P ATIVA: ${npAtiva}
+CHAMADO: ${chamado}
+STATUS: ${status}
+CLIENTES AFETADOS: ${clientesAfetados}
+SUPERVISOR: @
+`.trim();
     }
 
     setCardGerado(cardTelegram);
     limparTelegram();
-    toast.success("Menssagem gerada com sucesso!");
+    toast.success("Mensagem gerada com sucesso!");
   };
 
   const copiarCard = () => {
@@ -171,6 +200,8 @@ const Card = () => {
     setCardGerado("");
     toast.success("O card foi limpo com sucesso!");
   };
+
+  console.log(redeAfetada);
 
   return (
     <div
@@ -244,7 +275,11 @@ const Card = () => {
                       </div>
                       <select
                         value={tipoConexao}
-                        onChange={(e) => setTipoConexao(e.target.value)}
+                        onChange={(e) => {
+                          setTipoConexao(e.target.value);
+                          setRedeAfetada("");
+                          setDescricaoRede("");
+                        }}
                         className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
                       >
                         <option value="" className="bg-slate-800">
@@ -259,68 +294,86 @@ const Card = () => {
                       </select>
                     </label>
 
-                    {/* Rede Afetada */}
-                    <label className="block group">
-                      <div className="text-white font-semibold mb-1 flex items-center text-sm gap-2 ">
-                        <SatelliteDish size={18} /> <span>first</span>
-                      </div>
-                      {tipoConexao === "fibra" ? (
-                        <select
-                          value={redeAfetada}
-                          onChange={(e) => setRedeAfetada(e.target.value)}
-                          className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
-                        >
-                          <option value="" className="bg-slate-800">
-                            --Selecione--
-                          </option>
-                          <option value="CTO" className="bg-slate-800">
-                            CTO
-                          </option>
-                          <option value="PON" className="bg-slate-800">
-                            PON
-                          </option>
-                          <option value="SETOR" className="bg-slate-800">
-                            SETOR
-                          </option>
-                        </select>
-                      ) : (
-                        <select
-                          value={redeAfetada}
-                          onChange={(e) => setRedeAfetada(e.target.value)}
-                          className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
-                        >
-                          <option value="" className="bg-slate-800">
-                            --Selecione--
-                          </option>
-                          <option
-                            value="PONTO DE ACESSO"
-                            className="bg-slate-800"
+                    {tipoConexao === "fibra" && (
+                      <label className="block group">
+                        <div className="text-white font-semibold mb-1 flex items-center text-sm gap-2">
+                          <Network size={18} /> <span>Informe o setor</span>
+                        </div>
+                        <input
+                          value={setor}
+                          onChange={(e) => setSetor(e.target.value)}
+                          type="text"
+                          placeholder="Exemplo: A ..."
+                          className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                        />
+                      </label>
+                    )}
+
+                    {tipoConexao !== "" && (
+                      <label className="block group">
+                        <div className="text-white font-semibold mb-1 flex items-center text-sm gap-2 ">
+                          <SatelliteDish size={18} /> <span>Rede</span>
+                        </div>
+                        {tipoConexao === "fibra" ? (
+                          <select
+                            value={redeAfetada}
+                            onChange={(e) => setRedeAfetada(e.target.value)}
+                            className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
                           >
-                            PONTO DE ACESSO
-                          </option>
-                          <option value="ENLACE" className="bg-slate-800">
-                            ENLACE
-                          </option>
-                          <option value="BNG" className="bg-slate-800">
-                            BNG
-                          </option>
-                        </select>
-                      )}
-                    </label>
+                            <option value="" className="bg-slate-800">
+                              --Selecione--
+                            </option>
+                            <option value="CTO" className="bg-slate-800">
+                              CTO
+                            </option>
+                            <option value="PON" className="bg-slate-800">
+                              PON
+                            </option>
+                            <option value="SETOR" className="bg-slate-800">
+                              TODO O SETOR
+                            </option>
+                          </select>
+                        ) : (
+                          <select
+                            value={redeAfetada}
+                            onChange={(e) => setRedeAfetada(e.target.value)}
+                            className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
+                          >
+                            <option value="" className="bg-slate-800">
+                              --Selecione--
+                            </option>
+                            <option
+                              value="PONTO DE ACESSO"
+                              className="bg-slate-800"
+                            >
+                              PONTO DE ACESSO
+                            </option>
+                            <option value="ENLACE" className="bg-slate-800">
+                              ENLACE
+                            </option>
+                            <option value="BNG" className="bg-slate-800">
+                              BNG
+                            </option>
+                          </select>
+                        )}
+                      </label>
+                    )}
 
                     {/* Descrição da rede */}
-                    <label className="block group">
-                      <div className="text-white font-semibold mb-1 flex items-center text-sm gap-2">
-                        <Pill size={18} /> <span>Descrição da rede</span>
-                      </div>
-                      <input
-                        value={descricaoRede}
-                        onChange={(e) => setDescricaoRede(e.target.value)}
-                        type="text"
-                        placeholder="Exemplo: VJT AA.1.1.1 ... Online-5Ghz ...."
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
-                      />
-                    </label>
+                    {redeAfetada !== "SETOR" && redeAfetada !== "" && (
+                      <label className="block group md:col-span-2">
+                        <div className="text-white font-semibold mb-1 flex items-center text-sm gap-2">
+                          <Pill size={18} /> <span>Descrição da rede</span>
+                        </div>
+                        <input
+                          value={descricaoRede}
+                          onChange={(e) => setDescricaoRede(e.target.value)}
+                          type="text"
+                          placeholder="Exemplo: VJT AA.1.1.1 ... Online-5Ghz ...."
+                          className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                        />
+                      </label>
+                    )}
 
                     {/* Localização */}
                     <label className="block group md:col-span-2">
@@ -502,7 +555,7 @@ const Card = () => {
 
                     {/* Status */}
                     <label className="block group md:col-span-2">
-                      <span className="text-white font-semibold mb-1 flex items-center gap- 2 text-sm">
+                      <span className="text-white font-semibold mb-1 flex items-center gap-2 text-sm">
                         <ChartBarDecreasing size={18} />
                         <span> Status</span>
                       </span>
@@ -511,6 +564,9 @@ const Card = () => {
                         onChange={(e) => setStatus(e.target.value)}
                         className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
                       >
+                        <option value="" className="bg-slate-800">
+                          --Selecione--
+                        </option>
                         <option
                           value="AGUARDANDO ATENDIMENTO"
                           className="bg-slate-800"
@@ -534,14 +590,14 @@ const Card = () => {
 
                     <label className="block group md:col-span-2">
                       <span className="text-white font-semibold mb-1 flex items-center gap-2 text-sm">
-                        <Tag size={18} />
+                        <User size={18} />
                         <span>Quantidade de clientes afetados</span>
                       </span>
                       <input
                         value={clientesAfetados}
                         onChange={(e) => setClientesAfetados(e.target.value)}
-                        type="text"
-                        placeholder="Digite o protocolo do chamado"
+                        type="number"
+                        placeholder="Digite a quantidade de afetados"
                         className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
                       />
                     </label>
