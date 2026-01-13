@@ -67,11 +67,11 @@ const Card = () => {
   if (redeAfetada === "SETOR") {
     cabecalho = `${cidade.toUpperCase()} - ${redeAfetada} ${setor.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
   } else if (redeAfetada === "CTO") {
-    cabecalho = `${cidade.toUpperCase()} - ${redeAfetada} -  ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
+    cabecalho = `${cidade.toUpperCase()} - ${redeAfetada} ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
   } else if (redeAfetada === "PON") {
-    cabecalho = `${cidade.toUpperCase()} - SETOR ${setor.toUpperCase()} -  ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
+    cabecalho = `${cidade.toUpperCase()} - SETOR ${setor.toUpperCase()} - ${redeAfetada} ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
   } else if (tipoConexao === "radio") {
-    cabecalho = `${cidade.toUpperCase()} - ${redeAfetada} -  ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
+    cabecalho = `${cidade.toUpperCase()} - ${redeAfetada} ${descricaoRede.toUpperCase()} - ${ocorrencia.toUpperCase()}`;
   }
 
   const handleSubmitDesk = (e) => {
