@@ -41,6 +41,8 @@ const Card = () => {
   const [status, setStatus] = useState("");
   const [clientesAfetados, setClientesAfetados] = useState("");
 
+  const [errors, setErrors] = useState({});
+
   const limparFormsDesk = () => {
     setCidade("");
     setTipoConexao("");
@@ -51,6 +53,7 @@ const Card = () => {
     setQtdAfetados("");
     setObservacao("");
     setSetor("");
+    setErrors({});
   };
 
   const limparTelegram = () => {
@@ -60,6 +63,11 @@ const Card = () => {
     setProtocolo("");
     setStatus("");
     setClientesAfetados("");
+    setErrors({});
+  };
+
+  const clearError = (field) => {
+    setErrors((prev) => ({ ...prev, [field]: false }));
   };
 
   let cabecalho = ``;
@@ -76,15 +84,20 @@ const Card = () => {
 
   const handleSubmitDesk = (e) => {
     e.preventDefault();
-    if (
-      !cidade.trim() ||
-      !tipoConexao ||
-      !redeAfetada ||
-      (redeAfetada === "SETOR" && !setor.trim()) ||
-      (redeAfetada !== "SETOR" && !descricaoRede.trim()) ||
-      !localizacao.trim() ||
-      !ocorrencia
-    ) {
+    const newErrors = {};
+
+    if (!cidade.trim()) newErrors.cidade = true;
+    if (!tipoConexao) newErrors.tipoConexao = true;
+    if (!redeAfetada) newErrors.redeAfetada = true;
+    if (redeAfetada === "SETOR" && !setor.trim()) newErrors.setor = true;
+    if (redeAfetada !== "SETOR" && !descricaoRede.trim())
+      newErrors.descricaoRede = true;
+    if (!localizacao.trim()) newErrors.localizacao = true;
+    if (!ocorrencia) newErrors.ocorrencia = true;
+
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       toast.warn("Preencha todos os campos obrigatórios");
       return;
     }
@@ -117,36 +130,21 @@ const Card = () => {
 
   const handleSubmitTelegram = (e) => {
     e.preventDefault();
+    const newErrors = {};
 
-    if (!descricaoTelegram.trim()) {
-      toast.warning("Informe a descrição");
+    if (!descricaoTelegram.trim()) newErrors.descricaoTelegram = true;
+    if (!npAtiva) newErrors.npAtiva = true;
+    if (!chamado) newErrors.chamado = true;
+    if (chamado === "SIM" && !protocolo.trim()) newErrors.protocolo = true;
+    if (!status) newErrors.status = true;
+    if (!clientesAfetados.trim()) newErrors.clientesAfetados = true;
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      toast.warning("Preencha os campos obrigatórios destacados em vermelho.");
       return;
     }
 
-    if (!npAtiva) {
-      toast.warning("Informe o status da N.P");
-      return;
-    }
-
-    if (!chamado) {
-      toast.warning("Informe o status do chamado");
-      return;
-    }
-
-    if (chamado === "SIM" && !protocolo.trim()) {
-      toast.warning("Informe o protocolo do chamado");
-      return;
-    }
-
-    if (!status) {
-      toast.warning("Informe o status");
-      return;
-    }
-
-    if (!clientesAfetados.trim()) {
-      toast.warning("Informe a quantidade de clientes afetados");
-      return;
-    }
     let cardTelegram = ``;
 
     if (chamado === "SIM") {
@@ -203,6 +201,9 @@ SUPERVISOR: @
 
   console.log(redeAfetada);
 
+  const errorClass = "bg-red-500/20 border-red-500 hover:bg-red-500/10";
+  const normalClass = "bg-white/20 border-white/30 hover:bg-white/25";
+
   return (
     <div
       className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900
@@ -216,7 +217,10 @@ SUPERVISOR: @
           </h1>
           <div className="inline-flex bg-white/10 backdrop-blur-lg rounded-xl p-1 border border-white/20">
             <button
-              onClick={() => setTypeCard("desk")}
+              onClick={() => {
+                  setTypeCard("desk");
+                  setErrors({});
+              }}
               className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300  flex items-center gap-2 ${
                 typeCard === "desk"
                   ? "bg-emerald-500 text-white shadow-lg"
@@ -228,6 +232,7 @@ SUPERVISOR: @
             <button
               onClick={() => {
                 setTypeCard("telegram");
+                setErrors({});
               }}
               className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300 flex items-center gap-2 ${
                 typeCard === "telegram"
@@ -261,10 +266,13 @@ SUPERVISOR: @
                       </div>
                       <input
                         value={cidade}
-                        onChange={(e) => setCidade(e.target.value)}
+                        onChange={(e) => {
+                            setCidade(e.target.value);
+                            clearError("cidade");
+                        }}
                         type="text"
                         placeholder="Digite o nome da cidade..."
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.cidade ? errorClass : normalClass}`}
                       />
                     </label>
 
@@ -279,8 +287,9 @@ SUPERVISOR: @
                           setTipoConexao(e.target.value);
                           setRedeAfetada("");
                           setDescricaoRede("");
+                          clearError("tipoConexao");
                         }}
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.tipoConexao ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --Selecione--
@@ -301,10 +310,13 @@ SUPERVISOR: @
                         </div>
                         <input
                           value={setor}
-                          onChange={(e) => setSetor(e.target.value)}
+                          onChange={(e) => {
+                              setSetor(e.target.value);
+                              clearError("setor");
+                          }}
                           type="text"
                           placeholder="Exemplo: A ..."
-                          className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.setor ? errorClass : normalClass}`}
                         />
                       </label>
                     )}
@@ -317,8 +329,11 @@ SUPERVISOR: @
                         {tipoConexao === "fibra" ? (
                           <select
                             value={redeAfetada}
-                            onChange={(e) => setRedeAfetada(e.target.value)}
-                            className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
+                            onChange={(e) => {
+                                setRedeAfetada(e.target.value);
+                                clearError("redeAfetada");
+                            }}
+                            className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.redeAfetada ? errorClass : normalClass}`}
                           >
                             <option value="" className="bg-slate-800">
                               --Selecione--
@@ -336,8 +351,11 @@ SUPERVISOR: @
                         ) : (
                           <select
                             value={redeAfetada}
-                            onChange={(e) => setRedeAfetada(e.target.value)}
-                            className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
+                            onChange={(e) => {
+                                setRedeAfetada(e.target.value);
+                                clearError("redeAfetada");
+                            }}
+                            className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.redeAfetada ? errorClass : normalClass}`}
                           >
                             <option value="" className="bg-slate-800">
                               --Selecione--
@@ -367,10 +385,13 @@ SUPERVISOR: @
                         </div>
                         <input
                           value={descricaoRede}
-                          onChange={(e) => setDescricaoRede(e.target.value)}
+                          onChange={(e) => {
+                              setDescricaoRede(e.target.value);
+                              clearError("descricaoRede");
+                          }}
                           type="text"
                           placeholder="Exemplo: VJT AA.1.1.1 ... Online-5Ghz ...."
-                          className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.descricaoRede ? errorClass : normalClass}`}
                         />
                       </label>
                     )}
@@ -383,10 +404,13 @@ SUPERVISOR: @
                       </div>
                       <input
                         value={localizacao}
-                        onChange={(e) => setLocalizacao(e.target.value)}
+                        onChange={(e) => {
+                            setLocalizacao(e.target.value);
+                            clearError("localizacao");
+                        }}
                         type="text"
                         placeholder="Digite a localização do incidente"
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.localizacao ? errorClass : normalClass}`}
                       />
                     </label>
 
@@ -397,8 +421,11 @@ SUPERVISOR: @
                       </div>
                       <select
                         value={ocorrencia}
-                        onChange={(e) => setOcorrencia(e.target.value)}
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
+                        onChange={(e) => {
+                            setOcorrencia(e.target.value);
+                            clearError("ocorrencia");
+                        }}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.ocorrencia ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --Selecione--
@@ -437,10 +464,12 @@ SUPERVISOR: @
                       </div>
                       <input
                         value={qtdAfetados}
-                        onChange={(e) => setQtdAfetados(e.target.value)}
+                        onChange={(e) => {
+                            setQtdAfetados(e.target.value);
+                        }}
                         type="number"
                         placeholder="Quantidade de clientes afetados"
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${normalClass}`}
                       />
                     </label>
 
@@ -484,10 +513,13 @@ SUPERVISOR: @
                       </span>
                       <input
                         value={descricaoTelegram}
-                        onChange={(e) => setDescricaoTelegram(e.target.value)}
+                        onChange={(e) => {
+                            setDescricaoTelegram(e.target.value);
+                            clearError("descricaoTelegram");
+                        }}
                         type="text"
                         placeholder="Descrição"
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.descricaoTelegram ? errorClass : normalClass}`}
                       />
                     </label>
 
@@ -498,8 +530,11 @@ SUPERVISOR: @
                       </span>
                       <select
                         value={npAtiva}
-                        onChange={(e) => setNpAtiva(e.target.value)}
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
+                        onChange={(e) => {
+                            setNpAtiva(e.target.value);
+                            clearError("npAtiva");
+                        }}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.npAtiva ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --selecione--
@@ -521,8 +556,11 @@ SUPERVISOR: @
                       </span>
                       <select
                         value={chamado}
-                        onChange={(e) => setChamado(e.target.value)}
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
+                        onChange={(e) => {
+                            setChamado(e.target.value);
+                            clearError("chamado");
+                        }}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.chamado ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --selecione--
@@ -545,10 +583,13 @@ SUPERVISOR: @
                         </span>
                         <input
                           value={protocolo}
-                          onChange={(e) => setProtocolo(e.target.value)}
+                          onChange={(e) => {
+                              setProtocolo(e.target.value);
+                              clearError("protocolo");
+                          }}
                           type="text"
                           placeholder="Digite o protocolo do chamado"
-                          className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.protocolo ? errorClass : normalClass}`}
                         />
                       </label>
                     )}
@@ -561,8 +602,11 @@ SUPERVISOR: @
                       </span>
                       <select
                         value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 cursor-pointer"
+                        onChange={(e) => {
+                            setStatus(e.target.value);
+                            clearError("status");
+                        }}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.status ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --Selecione--
@@ -595,10 +639,13 @@ SUPERVISOR: @
                       </span>
                       <input
                         value={clientesAfetados}
-                        onChange={(e) => setClientesAfetados(e.target.value)}
+                        onChange={(e) => {
+                            setClientesAfetados(e.target.value);
+                            clearError("clientesAfetados");
+                        }}
                         type="number"
                         placeholder="Digite a quantidade de afetados"
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25"
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.clientesAfetados ? errorClass : normalClass}`}
                       />
                     </label>
                   </div>
