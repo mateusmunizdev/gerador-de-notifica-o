@@ -23,7 +23,8 @@ import {
 
 const Card = () => {
   const [typeCard, setTypeCard] = useState("desk");
-  const [cardGerado, setCardGerado] = useState("");
+  const [cardDesk, setCardDesk] = useState("");
+  const [cardTelegram, setCardTelegram] = useState("");
   const [cidade, setCidade] = useState("");
   const [tipoConexao, setTipoConexao] = useState("");
   const [redeAfetada, setRedeAfetada] = useState("");
@@ -42,6 +43,8 @@ const Card = () => {
   const [clientesAfetados, setClientesAfetados] = useState("");
 
   const [errors, setErrors] = useState({});
+
+
 
   const limparFormsDesk = () => {
     setCidade("");
@@ -121,7 +124,7 @@ const Card = () => {
         `Evidências em anexo:`;
     }
 
-    setCardGerado(cardDesk);
+    setCardDesk(cardDesk);
     setDescricaoTelegram(cabecalho);
     setClientesAfetados(qtdAfetados);
     limparFormsDesk();
@@ -168,18 +171,18 @@ SUPERVISOR: @
 `.trim();
     }
 
-    setCardGerado(cardTelegram);
+    setCardTelegram(cardTelegram);
     limparTelegram();
     toast.success("Mensagem gerada com sucesso!");
   };
 
-  const copiarCard = () => {
-    if (cardGerado.trim() === "") {
+  const copiarCardDesk = () => {
+    if (cardDesk.trim() === "") {
       toast.error("Nada a copiar!");
       return;
     }
 
-    navigator.clipboard.writeText(cardGerado).then(
+    navigator.clipboard.writeText(cardDesk).then(
       () => {
         toast.success("Card Telegram copiado com sucesso!");
       },
@@ -190,12 +193,38 @@ SUPERVISOR: @
     );
   };
 
-  const limparCard = () => {
-    if (cardGerado === "") {
+  const copiarCardTelegram = () => {
+    if (cardTelegram.trim() === "") {
+      toast.error("Nada a copiar!");
+      return;
+    }
+
+    navigator.clipboard.writeText(cardTelegram).then(
+      () => {
+        toast.success("Card Telegram copiado com sucesso!");
+      },
+      (err) => {
+        console.log(err);
+        toast.error("Erro ao copiar o card Telegram.");
+      }
+    );
+  };
+
+  const limparCardDesk = () => {
+    if (cardDesk === "") {
       toast.warn("Nada para limpar");
       return;
     }
-    setCardGerado("");
+    setCardDesk("");
+    toast.success("O card foi limpo com sucesso!");
+  };
+
+  const limparCardTelegram = () => {
+    if (cardTelegram === "") {
+      toast.warn("Nada para limpar");
+      return;
+    }
+    setCardTelegram("");
     toast.success("O card foi limpo com sucesso!");
   };
 
@@ -223,7 +252,7 @@ SUPERVISOR: @
               }}
               className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300  flex items-center gap-2 ${
                 typeCard === "desk"
-                  ? "bg-emerald-500 text-white shadow-lg"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg"
                   : "text-white/70 hover:text-white"
               }`}
             >
@@ -236,7 +265,7 @@ SUPERVISOR: @
               }}
               className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300 flex items-center gap-2 ${
                 typeCard === "telegram"
-                  ? "bg-emerald-500 text-white shadow-lg"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg"
                   : "text-white/70 hover:text-white"
               }`}
             >
@@ -247,12 +276,12 @@ SUPERVISOR: @
         </div>
 
         {/* Layout Grid */}
-        <div className="flex flex-col md:flex-row gap-4">
+        <div className="flex flex-col justify-center md:flex-row gap-4">
           {/* Formulário - Ocupa 2 colunas */}
-          <div className=" flex-2 lg:col-span-2">
-            <div className="bg-white/10 backdrop-blur-lg rounded-xl p-5 shadow-2xl border border-white/20 animate-slideInLeft">
+          <div className=" flex-[2] lg:col-span-2">
+            <div className="bg-white/10 backdrop-blur-lg rounded-xl p-5 shadow-2xl border border-white/20 animate-slideInLeft h-full">
               {typeCard === "desk" ? (
-                <div className="space-y-4">
+                <div className="space-y-4 h-fit">
                   <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                     Card para DESK
                   </h2>
@@ -454,6 +483,16 @@ SUPERVISOR: @
                         <option value="INDISPONIVEL" className="bg-slate-800">
                           Indisponível
                         </option>
+                         <option value="PORTA OFF" className="bg-slate-800">
+                          Porta off
+                        </option>
+                         <option value="REALOCAR CTO" className="bg-slate-800">
+                          Realocar CTO
+                        </option>
+                         <option value="REFLETÂNCIA" className="bg-slate-800">
+                          Refletância
+                        </option>
+
                       </select>
                     </label>
 
@@ -467,6 +506,7 @@ SUPERVISOR: @
                         onChange={(e) => {
                             setQtdAfetados(e.target.value);
                         }}
+                        onWheel={(e) => e.target.blur()}
                         type="number"
                         placeholder="Quantidade de clientes afetados"
                         className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${normalClass}`}
@@ -644,6 +684,7 @@ SUPERVISOR: @
                             clearError("clientesAfetados");
                         }}
                         type="number"
+                         onWheel={(e) => e.target.blur()}
                         placeholder="Digite a quantidade de afetados"
                         className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.clientesAfetados ? errorClass : normalClass}`}
                       />
@@ -653,9 +694,9 @@ SUPERVISOR: @
                   {/* Botão Enviar */}
                   <button
                     onClick={handleSubmitTelegram}
-                    className="w-full bg-gradient-to-r from-emerald-500 to-green-500
-hover:from-emerald-600 hover:to-green-600
- text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                   className="w-full uppercase bg-gradient-to-r from-emerald-500 to-teal-500
+                    hover:from-emerald-600 hover:to-teal-600
+                    text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
                   >
                     Gerar Card Telegram
                   </button>
@@ -666,41 +707,69 @@ hover:from-emerald-600 hover:to-green-600
 
           {/* Preview/Info - Ocupa 1 coluna */}
           <div className=" flex-1 bg-white/10 backdrop-blur-lg rounded-xl p-3 shadow-2xl border border-white/20 animate-slideInRight">
-            <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
-              Preview do Card
+            <h3 className="text-lg font-bold text-white mb-1  flex items-center gap-2">
+              Preview card Desk
             </h3>
             <div className="text-white/80 leading-relaxed text-sm">
-              {cardGerado === "" ? (
+              {cardDesk === "" ? (
                 <p className="mb-3 bg-white/10 p-8 text-center  rounded-lg hover:bg-white/20 transition-all duration-300 cursor-pointer">
                   Vazio
                 </p>
               ) : (
-                <div className=" whitespace-pre-line bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all duration-300 cursor-pointer text-wrap">
-                  {cardGerado}
-                </div>
-              )}
-              <div className="space-y-2 mt-4">
-                <div className=" p-2 rounded-lg  transition-all duration-300 cursor-pointer">
-                  <button
-                    onClick={copiarCard}
+               <><div className=" whitespace-pre-line text-xs bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all duration-300 cursor-pointer text-wrap">
+                  {cardDesk}
+                  
+                </div> <div className="mt-2 flex items-center gap-2" >  <button
+                    onClick={copiarCardDesk}
                     className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 uppercase
 hover:from-emerald-600 hover:to-teal-600
  text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
                   >
-                    Copiar card
+                    Copiar
                   </button>
-                </div>
-                <div className=" p-2 rounded-lg  transition-all duration-300 cursor-pointer">
-                  <button
-                    onClick={limparCard}
+                     <button
+                    onClick={limparCardDesk}
                     className="w-full bg-gradient-to-r from-neutral-600 to-neutral-500 uppercase
 hover:from-neutral-700 hover:to-neutral-600
  text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
                   >
-                    Limpar card
+                    Limpar
                   </button>
-                </div>
-              </div>
+                  </div></>
+              )}
+
+              <h3 className="text-lg font-bold text-white mb-1 mt-3 flex items-center gap-2">
+              Preview card Telegram
+            </h3>
+            <div className="text-white/80 leading-relaxed text-sm">   {cardTelegram === "" ? (
+                <p className="mb-3 bg-white/10 p-8 text-center  rounded-lg hover:bg-white/20 transition-all duration-300 cursor-pointer">
+                  Vazio
+                </p>
+              ) : (
+                <><div className=" whitespace-pre-line text-xs bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all duration-300 cursor-pointer text-wrap">
+                  {cardTelegram}
+                  
+                </div> <div className="mt-2 flex items-center gap-2" >  <button
+                    onClick={copiarCardTelegram}
+                    className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 uppercase
+hover:from-emerald-600 hover:to-teal-600
+ text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                  >
+                    Copiar
+                  </button>
+                     <button
+                    onClick={limparCardTelegram}
+                    className="w-full bg-gradient-to-r from-neutral-600 to-neutral-500 uppercase
+hover:from-neutral-700 hover:to-neutral-600
+ text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                  >
+                    Limpar
+                  </button>
+                  </div></>
+                
+              )}</div>
+           
+             
             </div>
           </div>
         </div>
