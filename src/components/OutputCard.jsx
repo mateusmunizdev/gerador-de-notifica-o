@@ -67,7 +67,7 @@ const OutputCard = () => {
         <div className="relative text-center mb-8 animate-fadeIn">
           <span className="absolute top-0 right-0 bg-yellow-500/20 text-yellow-300 text-xs px-2 py-1 rounded-bl-lg rounded-tr-lg border border-yellow-500/50 shadow-md shadow-yellow-500/20 animate-pulse">Ambiente de Testes</span>
           <h1 className="text-3xl font-black text-white mb-3 flex justify-center items-center gap-3">
-            <Bot size={32} /> <span>Assistente de Descrições</span>
+            <Bot size={32} /> <span>Assistente Virtual</span>
           </h1>
           <p className="text-white/60">Gere descrições técnicas assistidas por inteligência artificial</p>
         </div>
@@ -78,7 +78,7 @@ const OutputCard = () => {
             <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 shadow-2xl border border-white/20 animate-slideInLeft h-full">
               <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
                 <Sparkles size={20} className="text-purple-400" />
-                <span>Descrições com IA</span>
+                <span>Assistente Virtual</span>
               </h2>
 
               <div className="space-y-4">
@@ -91,7 +91,7 @@ const OutputCard = () => {
                 
                     value={problema}
                     onChange={(e) => setProblema(e.target.value)}
-                    placeholder="Ex: Cliente relatou que o sistema está lento..."
+                    placeholder="Me peça informações sobre o problema ou me dê informações sobre o problema..."
                     className={`w-full h-32 p-3 text-sm rounded-lg border text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-300 ${normalClass}`}
                   />
                 </label>
@@ -114,7 +114,7 @@ const OutputCard = () => {
                     ) : (
                       <>
                         <Sparkles size={20} />
-                        <span>Gerar Descrição IA</span>
+                        <span>Gerar Resposta</span>
                       </>
                     )}
                   </button>
@@ -127,7 +127,7 @@ const OutputCard = () => {
           <div className="flex-1">
             <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 shadow-2xl border border-white/20 animate-slideInRight h-full flex flex-col">
               <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                Preview Gerado
+                Preview de Resposta
               </h3>
               
               <div className="flex-1 bg-black/20 rounded-xl p-4 border border-white/10 min-h-[200px] text-white/90 text-sm leading-relaxed whitespace-pre-wrap">

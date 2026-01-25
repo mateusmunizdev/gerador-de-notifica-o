@@ -14,7 +14,7 @@ const Header = () => {
 
   const navLinks = [
     { name: "Meus Cards", path: "/", icon: LayoutTemplate },
-    { name: "IA Generator", path: "/card-chatgpt", icon: Bot },
+    { name: "Assistente Virtual", path: "/assistente-virtual", icon: Bot },
   ];
 
   return (

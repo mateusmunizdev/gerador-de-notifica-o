@@ -10,7 +10,7 @@ const RouteCards = () => {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<CardDesk />} />
-          <Route path="/card-chatgpt" element={<CardChatGPT />} />
+          <Route path="/assistente-virtual" element={<CardChatGPT />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
