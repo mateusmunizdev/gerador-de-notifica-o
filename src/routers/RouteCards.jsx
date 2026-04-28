@@ -1,17 +1,33 @@
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import Layout from "../Layouts/Layout";
 import CardDesk from "../pages/CardDesk";
-import CardChatGPT from "../pages/CardChatGPT";
+import Scalation from "../pages/Scalation";
 import NotFound from "../pages/NotFound";
+import Login from "../pages/Login";
+import ResetPassword from "../pages/Login/ResetPassword";
+import ProtectedRoute from "../components/ProtectedRoute";
 
 const RouteCards = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Layout />}>
+        {/* Rota pública */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+
+        {/* Rotas protegidas */}
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <Layout />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<CardDesk />} />
-          <Route path="/assistente-virtual" element={<CardChatGPT />} />
+          <Route path="/scalation" element={<Scalation />} />
         </Route>
+
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

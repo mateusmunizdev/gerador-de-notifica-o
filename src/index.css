@@ -1,55 +1,137 @@
 @import "tailwindcss";
 
-*{
+* {
   font-family: "Poppins", sans-serif;
 }
 
-.calc-heigt{
+:root {
+  --primary-dynamic: #00CED1;
+}
+
+@theme inline {
+  --color-primary: var(--primary-dynamic);
+  --color-secundary: #D3D3D3;
+  --color-tertiary: #20B2AA;
+  --color-quaternary: #FF4081;
+}
+
+.card {
+  position: relative;
+  background: #050b16;
+  border: 1.5px solid #f5b4008b !important;
+  border-radius: 10px;
+  padding: 12px 8px;
+  color: white;
+  overflow: visible;
+  z-index: 1;
+}
+
+@keyframes cardPulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.004);
+  }
+}
+
+/* ondas irradiando da borda de forma uniforme */
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  /* Usando box-shadow para garantir que a irradiação seja uniforme em todos os lados */
+  box-shadow: 0 0 0 0 rgba(245, 180, 0, 0.8);
+  animation: borderWave 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* segunda onda com atraso */
+.card::after {
+  animation-delay: 1.25s;
+}
+
+@keyframes borderWave {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 180, 0, 0.8);
+    opacity: 1;
+  }
+
+  100% {
+    box-shadow: 0 0 0 15px rgba(245, 180, 0, 0);
+    opacity: 0;
+  }
+}
+
+
+
+.calc-heigt {
   min-height: calc(100dvh - 100px);
 }
 
 
-  @keyframes fadeIn {
-          from {
-            opacity: 0;
-            transform: translateY(-10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
 
-        @keyframes slideInLeft {
-          from {
-            opacity: 0;
-            transform: translateX(-30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-        @keyframes slideInRight {
-          from {
-            opacity: 0;
-            transform: translateX(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
 
-        .animate-fadeIn {
-          animation: fadeIn 1s ease-out;
-        }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 
-        .animate-slideInLeft {
-          animation: slideInLeft 1.03s ease-out;
-        }
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
 
-        .animate-slideInRight {
-          animation: slideInRight 1.08s ease-out;
-        }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 1s ease-out;
+}
+
+.fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+.animate-slideInLeft {
+  animation: slideInLeft 1.03s ease-out;
+}
+
+.animate-slideInRight {
+  animation: slideInRight 1.08s ease-out;
+}
+
+/* Forçar a cor primária dinâmica em todo o sistema */
+.text-primary { color: var(--primary-dynamic) !important; }
+.bg-primary { background-color: var(--primary-dynamic) !important; }
+.border-primary { border-color: var(--primary-dynamic) !important; }
+.from-primary { --tw-gradient-from: var(--primary-dynamic) !important; }
+.to-primary { --tw-gradient-to: var(--primary-dynamic) !important; }

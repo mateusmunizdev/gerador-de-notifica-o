@@ -3,7 +3,7 @@ import Card from "../../components/Card";
 const CardDesk = () => {
   return (
     <>
-      <div>
+      <div className="fade-in">
         <Card />
       </div>
     </>

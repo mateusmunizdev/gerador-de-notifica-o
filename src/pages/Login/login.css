@@ -1,0 +1,334 @@
+/* ══════════════════════════════════════════════
+   Login Page — Estilos dedicados
+   Usa as CSS vars do Tailwind @theme inline:
+   --color-primary (#00CED1)
+   --color-tertiary (#20B2AA)
+   --color-quaternary (#FF4081)
+══════════════════════════════════════════════ */
+
+/* Página inteira */
+.login-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #060b12;
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem;
+}
+
+/* ── Orbs decorativos ── */
+.login-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+}
+.login-orb--1 {
+  width: 500px;
+  height: 500px;
+  top: -180px;
+  left: -180px;
+  background: radial-gradient(circle, rgba(0, 206, 209, 0.18) 0%, transparent 70%);
+  animation: orbFloat 8s ease-in-out infinite alternate;
+}
+.login-orb--2 {
+  width: 400px;
+  height: 400px;
+  bottom: -150px;
+  right: -150px;
+  background: radial-gradient(circle, rgba(255, 64, 129, 0.14) 0%, transparent 70%);
+  animation: orbFloat 10s ease-in-out infinite alternate-reverse;
+}
+.login-orb--3 {
+  width: 300px;
+  height: 300px;
+  top: 50%;
+  left: 60%;
+  background: radial-gradient(circle, rgba(32, 178, 170, 0.10) 0%, transparent 70%);
+  animation: orbFloat 12s ease-in-out infinite alternate;
+}
+
+@keyframes orbFloat {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(20px, 30px) scale(1.06); }
+}
+
+/* ── Card de login ── */
+.login-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 206, 209, 0.18);
+  border-radius: 1.25rem;
+  padding: 2.5rem 2rem;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.04) inset,
+    0 32px 64px rgba(0, 0, 0, 0.5);
+}
+
+.login-card--enter {
+  animation: cardEnter 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.login-card--exit {
+  animation: cardExit 0.25s ease-in forwards;
+}
+
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+@keyframes cardExit {
+  from { opacity: 1; transform: translateY(0)   scale(1);    }
+  to   { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+
+/* ── Marca / Logo ── */
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.8rem;
+}
+.login-brand-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-tertiary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 0 20px rgba(0, 206, 209, 0.35);
+}
+.login-brand-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--color-primary), #fff 80%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.01em;
+}
+
+/* ── Cabeçalho ── */
+.login-header {
+  margin-bottom: 1.75rem;
+}
+.login-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1.25;
+  margin-bottom: 0.35rem;
+}
+.login-subtitle {
+  font-size: 0.875rem;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+/* ── Formulário ── */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* ── Field ── */
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.login-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.login-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.login-input-icon {
+  position: absolute;
+  left: 0.9rem;
+  color: #4b5563;
+  pointer-events: none;
+  transition: color 0.2s;
+}
+.login-input-wrap:focus-within .login-input-icon {
+  color: var(--color-primary);
+}
+.login-input {
+  width: 100%;
+  padding: 0.7rem 2.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.65rem;
+  color: #f1f5f9;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  font-family: inherit;
+}
+.login-input::placeholder {
+  color: #475569;
+}
+.login-input:focus {
+  border-color: var(--color-primary);
+  background: rgba(0, 206, 209, 0.06);
+  box-shadow: 0 0 0 3px rgba(0, 206, 209, 0.12);
+}
+
+/* Botão olho */
+.login-eye-btn {
+  position: absolute;
+  right: 0.85rem;
+  color: #4b5563;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+  padding: 0;
+}
+.login-eye-btn:hover {
+  color: var(--color-primary);
+}
+
+/* ── Link "esqueci minha senha" ── */
+.login-forgot-link {
+  font-size: 0.82rem;
+  color: var(--color-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: right;
+  padding: 0;
+  width: fit-content;
+  align-self: flex-end;
+  margin-top: -0.35rem;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+  font-family: inherit;
+}
+.login-forgot-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* ── Botão voltar ── */
+.login-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: #64748b;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 1.5rem;
+  font-family: inherit;
+  transition: color 0.2s;
+}
+.login-back-btn:hover {
+  color: var(--color-primary);
+}
+
+/* ── Botão primário ── */
+.login-btn-primary {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.65rem;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-tertiary));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  box-shadow: 0 4px 20px rgba(0, 206, 209, 0.3);
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  letter-spacing: 0.01em;
+}
+.login-btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 28px rgba(0, 206, 209, 0.45);
+}
+.login-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+.login-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Tela de e-mail enviado ── */
+.login-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+.login-sent-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(0, 206, 209, 0.12);
+  border: 1px solid rgba(0, 206, 209, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  margin-bottom: 0.5rem;
+  animation: iconPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes iconPop {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.login-sent .login-btn-primary {
+  margin-top: 0.5rem;
+}
+.login-sent-hint {
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+/* ── Rodapé ── */
+.login-footer {
+  position: relative;
+  z-index: 10;
+  margin-top: 1.75rem;
+  font-size: 0.75rem;
+  color: #334155;
+  text-align: center;
+}
+
+/* ── Responsividade ── */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 2rem 1.25rem;
+  }
+}
