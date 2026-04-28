@@ -115,7 +115,13 @@ const Header = () => {
             
             <div className="hidden lg:flex items-center gap-2 text-white/50 bg-black/20 px-3 py-1.5 rounded-full border border-white/5 shadow-inner">
               <Clock size={14} className="text-primary" />
-              <span className="font-mono text-sm">{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+              <div className="flex font-mono text-sm tabular-nums">
+                {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }).split('').map((char, idx) => (
+                  <span key={idx} className="inline-block w-[9px] text-center">
+                    {char}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* Seletor de Cores */}

@@ -131,10 +131,52 @@ const CardItem = ({ card, index, dataFomatada, dadosEscalonamento }) => {
   const [escalonarTarget, setEscalonarTarget] = useState(null);
   const [novoPrazoInput, setNovoPrazoInput] = useState("");
   const [isEscalonando, setIsEscalonando] = useState(false);
+  
 
   // Modal de Confirmação para Finalizar
   const [isFinalizarConfirmOpen, setIsFinalizarConfirmOpen] = useState(false);
   const [isFinalizando, setIsFinalizando] = useState(false);
+  const [historicoIds, setHistoricoIds] = useState([]);
+
+  // Bloquear scroll do body quando qualquer modal estiver aberto
+  useEffect(() => {
+    const anyModalOpen = isModalOpen || isHistoricoModalOpen || !!escalonarTarget || isFinalizarConfirmOpen;
+    if (anyModalOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [isModalOpen, isHistoricoModalOpen, escalonarTarget, isFinalizarConfirmOpen]);
+
+
+
+async function fetchHistoricoIds() {
+  const { data } = await supabase
+    .from("historico_escalonamento")
+    .select("destinatario_id")
+    .eq("chamado_id", card.id);
+
+  if (data) {
+    setHistoricoIds(data.map(item => item.destinatario_id));
+  }
+}
+
+
+useEffect(() => {
+  fetchHistoricoIds();
+}, []);
+
+
+
+
+
+
+
+
+
 
   async function handleFinalizar() {
     setIsFinalizando(true);
@@ -161,6 +203,11 @@ const CardItem = ({ card, index, dataFomatada, dadosEscalonamento }) => {
       setIsFinalizando(false);
       return;
     }
+
+
+
+
+    
 
     // calcular duração
     const abertura = new Date(card.data_abertura);
@@ -318,9 +365,14 @@ const CardItem = ({ card, index, dataFomatada, dadosEscalonamento }) => {
      else if (nivel === 6) {
       cabecalho = "🔴 +12 horas de abertura do chamado 🔴";
       linhaPrazo = `Novo prazo: ${prazo}`;
-    }else {
-      cabecalho = `🔵 Escalonamento Nível ${nivel || "?"} 🔵`;
+    }
+     else if (nivel === 7) {
+      cabecalho = "🟣 +24 horas de abertura do chamado 🟣";
       linhaPrazo = `Novo prazo: ${prazo}`;
+    } 
+    else {
+      cabecalho = `⚪ Escalonamento imediato ⚪`;
+      linhaPrazo = `Prazo: ${prazo}`;
     }
 
     return `Segue chamado escalonado para acompanhamento
@@ -383,7 +435,7 @@ ${linhaPrazo}`;
   }
 
   const onClickEscalonar = (escalonamento) => {
-    if(card.nivel_atual >= escalonamento.cargos?.nivel){
+    if(card.responsavel_atual === escalonamento.id){
       toast.warning(`O chamado já foi escalado para ${escalonamento.nome}`);
       return;
     }
@@ -492,7 +544,16 @@ ${linhaPrazo}`;
         <div className="w-full flex flex-row items-center gap-4">
           <div className="text-xs text-white/60">
             Protocolo:{" "}
-            <span className="font-semibold text-white/60">{card.protocolo}</span>
+            <span 
+              onClick={() => {
+                navigator.clipboard.writeText(card.protocolo);
+                toast.info("Protocolo copiado!");
+              }}
+              className="font-semibold text-white/60 hover:text-primary transition-colors cursor-pointer"
+              title="Clique para copiar o protocolo"
+            >
+              {card.protocolo}
+            </span>
           </div>
           <span className="text-xs text-white/60">|</span>
           <div className="text-xs text-white/60">
@@ -507,10 +568,15 @@ ${linhaPrazo}`;
       {/* ⏱ Temporizador ao vivo */}
       <div className="w-full flex items-center justify-center bg-white/5 border border-primary/10 p-2 rounded-full my-2">
         <div
-          className={`flex items-center justify-center gap-1 font-mono text-2xl font-semibold tracking-wider ${colorClasses.text}`}
+          className={`flex items-center justify-center text-2xl font-bold ${colorClasses.text}`}
+          style={{ fontFamily: 'monospace' }}
         >
-          <Timer size={24} className="shrink-0" />
-          {elapsed}
+          <Timer size={24} className="shrink-0 mr-2" />
+          {elapsed.split("").map((char, idx) => (
+            <span key={idx} className="inline-block w-[16px] text-center">
+              {char}
+            </span>
+          ))}
         </div>
       </div>
       <div className="w-full flex justify-center items-center my-2">
@@ -557,14 +623,14 @@ ${linhaPrazo}`;
               </button>
             </div>
             
-            <div className="p-4 flex flex-col gap-3 max-h-[60vh] overflow-y-auto">
+            <div className="p-4 flex flex-col gap-3 max-h-[600px] overflow-y-auto">
               {isLoadingHistorico ? (
                 <div className="flex justify-center items-center py-8">
                   <Loader2 className="animate-spin text-primary" size={24} />
                 </div>
               ) : historico.length > 0 ? (
                 historico.map(hist => (
-                  <div key={hist.id} className="bg-white/5 border border-white/10 rounded-lg p-3 flex flex-col gap-1 relative overflow-hidden">
+                  <div key={hist.id} className="bg-white/5 border border-white/10 rounded-lg p-3 flex flex-col gap-1 relative ">
                     <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/50"></div>
                     <div className="flex justify-between items-center text-xs text-white/50 pl-2">
                       <span className="font-semibold text-primary/80">
@@ -718,9 +784,9 @@ ${linhaPrazo}`;
             <div
               key={escalonamento.id}
               className={`flex flex-row items-center gap-2 border ${
-                card.nivel_atual === escalonamento.cargos?.nivel ? "card " : ""
+                card.responsavel_atual === escalonamento.id ? "card " : ""
               } border-gray-600/20 rounded-lg p-2 w-full ${
-                card.nivel_atual > escalonamento.cargos?.nivel
+                historicoIds.includes(escalonamento.id)
                   ? "bg-emerald-900 border-none opacity-30"
                   : ""
               } `}
@@ -828,7 +894,14 @@ const Painel = () => {
   useEffect(() => {
     async function fetchBaseEscalonamento() {
       const dadosBaseEscalonamento = await fetchEscalonamento();
-      setDadosEscalonamento(dadosBaseEscalonamento);
+      // Ordenação manual garantida por Nível e depois Nome
+      const ordenado = (dadosBaseEscalonamento || []).sort((a, b) => {
+        const nivelA = a.cargos?.nivel || 0;
+        const nivelB = b.cargos?.nivel || 0;
+        if (nivelA !== nivelB) return nivelA - nivelB;
+        return (a.nome || "").localeCompare(b.nome || "");
+      });
+      setDadosEscalonamento(ordenado);
     }
     fetchBaseEscalonamento();
   }, []);

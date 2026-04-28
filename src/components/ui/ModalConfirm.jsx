@@ -1,6 +1,6 @@
 import { X, AlertCircle } from "lucide-react";
 
-const ModalConfirm = ({ isOpen, onClose, onConfirm, title, message, confirmText = "Confirmar", cancelText = "Cancelar", type = "danger" }) => {
+const ModalConfirm = ({ isOpen, onClose, onConfirm, title, message, confirmText = "Confirmar", cancelText = "Cancelar", type = "danger", className = "" }) => {
   if (!isOpen) return null;
 
   const typeColors = {
@@ -10,7 +10,7 @@ const ModalConfirm = ({ isOpen, onClose, onConfirm, title, message, confirmText 
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${className}`}>
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"

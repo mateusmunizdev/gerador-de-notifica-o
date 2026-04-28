@@ -30,7 +30,13 @@ const Form = ({ open, setOpen }) => {
     if (open) {
       setDataInicial(dayjs().format("YYYY-MM-DD"));
       setHoraInicial(dayjs().format("HH:mm"));
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
     }
+    return () => {
+      document.body.style.overflow = "auto";
+    };
   }, [open]);
 
   const tipoSetor = [

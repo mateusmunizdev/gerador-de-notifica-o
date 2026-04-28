@@ -21,7 +21,7 @@
   border: 1.5px solid #f5b4008b !important;
   border-radius: 10px;
   padding: 12px 8px;
-  color: white;
+  opacity: 1 !important;
   overflow: visible;
   z-index: 1;
 }
@@ -80,12 +80,10 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(-10px);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -130,8 +128,22 @@
 }
 
 /* Forçar a cor primária dinâmica em todo o sistema */
-.text-primary { color: var(--primary-dynamic) !important; }
-.bg-primary { background-color: var(--primary-dynamic) !important; }
-.border-primary { border-color: var(--primary-dynamic) !important; }
-.from-primary { --tw-gradient-from: var(--primary-dynamic) !important; }
-.to-primary { --tw-gradient-to: var(--primary-dynamic) !important; }
+.text-primary {
+  color: var(--primary-dynamic) !important;
+}
+
+.bg-primary {
+  background-color: var(--primary-dynamic) !important;
+}
+
+.border-primary {
+  border-color: var(--primary-dynamic) !important;
+}
+
+.from-primary {
+  --tw-gradient-from: var(--primary-dynamic) !important;
+}
+
+.to-primary {
+  --tw-gradient-to: var(--primary-dynamic) !important;
+}
