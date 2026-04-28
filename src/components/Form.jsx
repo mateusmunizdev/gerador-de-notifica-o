@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Input, Select } from "./ui/input";
-import ButtonPrimary from "./ui/Button";
+import { Input, Select } from "./ui/Input.jsx";
+import ButtonPrimary from "./ui/Button.jsx";
 import dayjs from "dayjs";
 import { X } from "lucide-react";
 import { useSupabase } from "../hooks/useSupabase";
