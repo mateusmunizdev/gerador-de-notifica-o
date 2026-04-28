@@ -439,6 +439,11 @@ ${linhaPrazo}`;
       toast.warning(`O chamado já foi escalado para ${escalonamento.nome}`);
       return;
     }
+    if(historicoIds.includes(escalonamento.id)){
+      toast.warning(`O chamado já foi escalado para ${escalonamento.nome}`);
+      return;
+    }
+    
     setEscalonarTarget(escalonamento);
     setNovoPrazoInput(card.novo_prazo || "");
   };
