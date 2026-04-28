@@ -11,12 +11,16 @@ import { supabase } from "../utils/supabase";
    Utilitário de Cores
 ───────────────────────────────────────────── */
 const getStatusColor = (startISO) => {
-  if (!startISO) return { text: "text-emerald-500", border: "border-t-emerald-500" };
+  if (!startISO) return { text: "text-emerald-500", border: "!border-t-emerald-500" };
   const diffMin = (Date.now() - new Date(startISO).getTime()) / 60000;
-  if (diffMin > 720) return { text: "text-red-500", border: "border-t-red-500" }; // > 12h
-  if (diffMin > 480) return { text: "text-orange-500", border: "border-t-orange-500" }; // > 8h
-  if (diffMin > 240) return { text: "text-yellow-500", border: "border-t-yellow-500" }; // > 4h
-  return { text: "text-emerald-500", border: "border-t-emerald-500" }; // Normal
+
+  if (diffMin > 720) return { text: "text-red-500", border: "!border-t-red-500" };      // > 12h (🔴 Nível 6)
+  if (diffMin > 600) return { text: "text-orange-500", border: "!border-t-orange-500" }; // > 10h (🟠 Nível 5)
+  if (diffMin > 480) return { text: "text-yellow-500", border: "!border-t-yellow-500" }; // > 8h  (🟡 Nível 4)
+  if (diffMin > 360) return { text: "text-green-500", border: "!border-t-green-500" };   // > 6h  (🟢 Nível 3)
+  if (diffMin > 240) return { text: "text-blue-500", border: "!border-t-blue-500" };     // > 4h  (🔵 Nível 2)
+  
+  return { text: "text-emerald-500", border: "!border-t-emerald-500" }; // Normal (< 4h)
 };
 
 
@@ -457,7 +461,7 @@ ${linhaPrazo}`;
   return (
     <div
       key={index}
-      className={`relative w-full flex flex-col gap-2 items-center p-3 border border-primary border-t-6 ${colorClasses.border} rounded-xl bg-black/60 transition-colors duration-500`}
+      className={`relative w-full flex flex-col gap-2 items-center p-3 border border-primary border-t-[6px] ${colorClasses.border} rounded-xl bg-black/60 transition-colors duration-500`}
     >
       {card.nivel_atual === 0 && (
         <span className="w-4 h-4 bg-red-500 rounded-full absolute top-2 right-2 shadow-lg animate-pulse">
