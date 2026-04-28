@@ -344,6 +344,7 @@ useEffect(() => {
 
     const prazoRaw = card.novo_prazo || card.prazo_inicial || card.prazo || "Não informado";
     const prazo = formatPrazo(prazoRaw);
+    const prazoInicial = formatPrazo(card.prazo_inicial || "Não informado");
     
     let cabecalho = "";
     let linhaPrazo = `Prazo: ${prazo}`;
@@ -372,7 +373,7 @@ useEffect(() => {
     } 
     else {
       cabecalho = `⚪ Escalonamento imediato ⚪`;
-      linhaPrazo = `Prazo: ${prazo}`;
+      linhaPrazo = ``;
     }
 
     return `Segue chamado escalonado para acompanhamento
@@ -380,8 +381,9 @@ useEffect(() => {
 ${cabecalho}
 
 ${titulo} (Protocolo: ${protocolo})
-Clientes afetados: ${afetados}
 Abertura do chamado: ${abertura}
+Prazo inicial: ${prazoInicial}
+Clientes afetados: ${afetados}
 ${linhaPrazo}`;
   };
 
