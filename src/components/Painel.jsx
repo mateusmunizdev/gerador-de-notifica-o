@@ -113,7 +113,7 @@ async function handleEscalonar(chamado, destinatario, novoPrazo) {
 /* ─────────────────────────────────────────────
    Subcomponente: Card Individual
  ───────────────────────────────────────────── */
-const CardItem = ({ card, index, dataFomatada, dadosEscalonamento }) => {
+const CardItem = ({ card, dadosEscalonamento }) => {
   const startISO = card.data_abertura;
   const endISO = card.status === "encerrado" ? card.data_encerramento : null;
   const elapsed = useElapsedTime(startISO, endISO);
@@ -338,7 +338,9 @@ useEffect(() => {
   const getMensagemEscalonamento = (escalonamento) => {
     const titulo = card.titulo || "Sem título";
     const protocolo = card.protocolo || "";
-    const abertura = `${dataFomatada[index]?.data_abertura || "N/A"} às ${dataFomatada[index]?.hora_abertura || "N/A"}`;
+    const aberturaData = new Date(card.data_abertura).toLocaleDateString();
+    const aberturaHora = new Date(card.data_abertura).toLocaleTimeString();
+    const abertura = `${aberturaData} às ${aberturaHora}`;
     // Pegando clientes afetados e priorizando novo_prazo > prazo_inicial > prazo
     const afetados = card.clientes_afetados || card.afetados || "Não informado";
 
@@ -519,7 +521,6 @@ ${linhaPrazo}`;
 
   return (
     <div
-      key={index}
       className={`relative w-full flex flex-col gap-2 items-center p-3 border border-primary border-t-[6px] ${colorClasses.border} rounded-xl bg-black/60 transition-colors duration-500`}
     >
       {card.nivel_atual === 0 && (
@@ -537,8 +538,8 @@ ${linhaPrazo}`;
             </span>
           </p>
           <p>
-            Abertura: {dataFomatada[index]?.data_abertura || "Data não encontrada"} às{" "}
-            {dataFomatada[index]?.hora_abertura || "Hora não encontrada"}
+            Abertura: {new Date(card.data_abertura).toLocaleDateString()} às{" "}
+            {new Date(card.data_abertura).toLocaleTimeString()}
           </p>
         </div>
 
@@ -579,11 +580,11 @@ ${linhaPrazo}`;
           style={{ fontFamily: 'monospace' }}
         >
           <Timer size={24} className="shrink-0 mr-2" />
-          {elapsed.split("").map((char, idx) => (
+          {elapsed ? elapsed.split("").map((char, idx) => (
             <span key={idx} className="inline-block w-[16px] text-center">
               {char}
             </span>
-          ))}
+          )) : "Carregando..."}
         </div>
       </div>
       <div className="w-full flex justify-center items-center my-2">
@@ -888,14 +889,7 @@ const Painel = () => {
     fetchBase();
   }, []);
 
-  const dataFomatada = dados.map((item) => {
-    const data = new Date(item.data_abertura);
-    return {
-      ...item,
-      data_abertura: data.toLocaleDateString(),
-      hora_abertura: data.toLocaleTimeString(),
-    };
-  });
+  // Abertura e hora são formatadas dentro do CardItem agora
   const { fetchEscalonamento } = useSupabase("destinatarios_escalonamento");
 
   useEffect(() => {
@@ -972,12 +966,10 @@ const Painel = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {dados.filter((card) => card.status === filtroStatus).map((card, index) => (
+            {dados.filter((card) => card.status === filtroStatus).map((card) => (
               <CardItem
-                key={index}
+                key={card.id}
                 card={card}
-                index={index}
-                dataFomatada={dataFomatada}
                 dadosEscalonamento={dadosEscalonamento}
               />
             ))}
