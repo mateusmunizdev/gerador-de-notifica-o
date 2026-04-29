@@ -15,12 +15,12 @@ const getStatusColor = (startISO) => {
   const diffMin = (Date.now() - new Date(startISO).getTime()) / 60000;
 
   if (diffMin > 720) return { text: "text-red-500", border: "!border-t-red-500" };      // > 12h (🔴 Nível 6)
-  if (diffMin > 600) return { text: "text-orange-500", border: "!border-t-orange-500" }; // > 10h (🟠 Nível 5)
-  if (diffMin > 480) return { text: "text-yellow-500", border: "!border-t-yellow-500" }; // > 8h  (🟡 Nível 4)
+  if (diffMin > 600) return { text: "text-orange-500", border: "!border-t-orange-400" }; // > 10h (🟠 Nível 5)
+  if (diffMin > 480) return { text: "text-yellow-500", border: "!border-t-yellow-400" }; // > 8h  (🟡 Nível 4)
   if (diffMin > 360) return { text: "text-green-500", border: "!border-t-green-500" };   // > 6h  (🟢 Nível 3)
   if (diffMin > 240) return { text: "text-blue-500", border: "!border-t-blue-500" };     // > 4h  (🔵 Nível 2)
   
-  return { text: "text-emerald-500", border: "!border-t-emerald-500" }; // Normal (< 4h)
+  return { text: "text-primary", border: "!border-t-primary" }; // Normal (< 4h)
 };
 
 
@@ -238,47 +238,25 @@ useEffect(() => {
       return;
     }
 
-    // buscar um destinatario_id válido caso o chamado não tenha responsavel_atual
-    let destId = card.responsavel_atual;
-    if (!destId) {
-      let { data: fallbackDest } = await supabase
-        .from("destinatarios_escalonamento")
-        .select("id")
-        .eq("setor_id", card.setor_id)
-        .limit(1)
-        .single();
-        
-      if (!fallbackDest) {
-        const { data: anyFallback } = await supabase
-          .from("destinatarios_escalonamento")
-          .select("id")
-          .limit(1)
-          .single();
-        fallbackDest = anyFallback;
-      }
-      
-      if (fallbackDest) destId = fallbackDest.id;
-    }
+    // Registrar no histórico
+    const destId = card.responsavel_atual;
 
-    if (destId) {
-      // registrar no histórico
-      const { error: histError } = await supabase
-        .from("historico_escalonamento")
-        .insert([
-          {
-            chamado_id: card.id,
-            nivel_origem: card.nivel_atual,
-            nivel_destino: card.nivel_atual,
-            escalonado_por: usuarioSistema.id,
-            destinatario_id: destId,
-            data_escalonamento: encerramento.toISOString(),
-            observacao: `Chamado encerrado por ${usuarioSistema.nome}`,
-          },
-        ]);
-        
-      if (histError) {
-        console.error("Erro ao registrar no histórico:", histError);
-      }
+    const { error: histError } = await supabase
+      .from("historico_escalonamento")
+      .insert([
+        {
+          chamado_id: card.id,
+          nivel_origem: card.nivel_atual,
+          nivel_destino: card.nivel_atual,
+          escalonado_por: usuarioSistema.id,
+          destinatario_id: destId,
+          data_escalonamento: encerramento.toISOString(),
+          observacao: `Chamado encerrado por ${usuarioSistema.nome}`,
+        },
+      ]);
+
+    if (histError) {
+      console.error("Erro ao registrar no histórico:", histError);
     }
 
     toast.success("Chamado finalizado com sucesso");
@@ -523,24 +501,36 @@ ${linhaPrazo}`;
     <div
       className={`relative w-full flex flex-col gap-2 items-center p-3 border border-primary border-t-[6px] ${colorClasses.border} rounded-xl bg-black/60 transition-colors duration-500`}
     >
-      {card.nivel_atual === 0 && (
+      {historicoIds.length < 1 && (
         <span className="w-4 h-4 bg-red-500 rounded-full absolute top-2 right-2 shadow-lg animate-pulse">
          
         </span>
       )}
-      <div className="w-full flex flex-col justify-center items-start">
+      <div className="w-full flex flex-col gap-1 justify-center items-start">
         {/* Data de abertura */}
-        <div className="text-xs text-white/60">
-          <p>
+        <div className="text-xs text-white/60 border-b border-white/10 w-full py-1 flex flex-col gap-1">
+         <div className="flex items-center gap-4">
+           <p>
             Operador:{" "}
             <span className=" text-primary">
               {card.usuarios?.nome || "Usuario não encontrado"}
             </span>
           </p>
           <p>
-            Abertura: {new Date(card.data_abertura).toLocaleDateString()} às{" "}
+            Data de abertura: {new Date(card.data_abertura).toLocaleDateString()} às{" "}
             {new Date(card.data_abertura).toLocaleTimeString()}
           </p>
+         </div>
+          <div className="flex items-center gap-4">
+            <p>
+            Prazo inicial: {card.prazo_inicial ? new Date(card.prazo_inicial).toLocaleDateString() : "Não definido"} {" "}
+            {card.prazo_inicial ? new Date(card.prazo_inicial).toLocaleTimeString() : ""}
+          </p>
+          <p>
+            Prazo Atual: {card.novo_prazo ? new Date(card.novo_prazo).toLocaleDateString() : "Não definido"}  {" "}
+            {card.novo_prazo ? new Date(card.novo_prazo).toLocaleTimeString() : ""}
+          </p>
+          </div>
         </div>
 
         {/* Título */}
@@ -568,6 +558,13 @@ ${linhaPrazo}`;
             Setor:{" "}
             <span className="font-semibold text-primary">
               {card.setores?.sigla || "Setor não encontrado"}
+            </span>
+          </div>
+           <span className="text-xs text-white/60">|</span>
+          <div className="flex items-center gap-1">
+            <span className="text-xs text-white/60">Clientes Afetados: </span>
+            <span className={`font-semibold ${card.clientes_afetados <= 10 ? "text-emerald-500" : card.clientes_afetados <= 100 ? "text-yellow-500" : "text-red-500"}`}>
+              {card.clientes_afetados || "Não informado"}
             </span>
           </div>
         </div>
