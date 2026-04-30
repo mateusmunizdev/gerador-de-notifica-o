@@ -137,6 +137,7 @@ const CardItem = ({ card, dadosEscalonamento }) => {
   const [isFinalizarConfirmOpen, setIsFinalizarConfirmOpen] = useState(false);
   const [isFinalizando, setIsFinalizando] = useState(false);
   const [historicoIds, setHistoricoIds] = useState([]);
+  const [isLoadingHistoricoIds, setIsLoadingHistoricoIds] = useState(true);
 
   // Bloquear scroll do body quando qualquer modal estiver aberto
   useEffect(() => {
@@ -154,6 +155,7 @@ const CardItem = ({ card, dadosEscalonamento }) => {
 
 
 async function fetchHistoricoIds() {
+  setIsLoadingHistoricoIds(true);
   const { data } = await supabase
     .from("historico_escalonamento")
     .select("destinatario_id")
@@ -162,6 +164,7 @@ async function fetchHistoricoIds() {
   if (data) {
     setHistoricoIds(data.map(item => item.destinatario_id));
   }
+  setIsLoadingHistoricoIds(false);
 }
 
 
@@ -501,7 +504,7 @@ ${linhaPrazo}`;
     <div
       className={`relative w-full flex flex-col gap-2 items-center p-3 border border-primary border-t-[6px] ${colorClasses.border} rounded-xl bg-black/60 transition-colors duration-500`}
     >
-      {historicoIds.length < 1 && (
+      {!isLoadingHistoricoIds && historicoIds?.length < 1 && (
         <span className="w-4 h-4 bg-red-500 rounded-full absolute top-2 right-2 shadow-lg animate-pulse">
          
         </span>
@@ -933,7 +936,7 @@ const Painel = () => {
               : "bg-black/40 text-white/50 hover:bg-primary/20 hover:text-white"
           }`}
         >
-          Chamados Abertos
+          Chamados Abertos {dados.filter((c)=> c.status === "ativo").length > 0 && "("+dados.filter((c)=> c.status === "ativo").length +")"}  
         </button>
         <button
           onClick={() => setFiltroStatus("encerrado")}
@@ -943,9 +946,12 @@ const Painel = () => {
               : "bg-black/40 text-white/50 hover:bg-primary/20 hover:text-white"
           }`}
         >
-          Chamados Encerrados
+          Chamados Encerrados {dados.filter((c)=> c.status === "encerrado").length > 0 && "("+dados.filter((c)=> c.status === "encerrado").length +")"}  
         </button>
       </div>
+      
+   
+    
 
       {/* Cards de escalação */}
       <div className="w-full rounded-md p-4">
