@@ -533,10 +533,17 @@ ${linhaPrazo}`;
             Prazo inicial: {card.prazo_inicial ? new Date(card.prazo_inicial).toLocaleDateString() : "Não definido"} {" "}
             {card.prazo_inicial ? new Date(card.prazo_inicial).toLocaleTimeString() : ""}
           </p>
-          <p>
-            Prazo Atual: {card.novo_prazo ? new Date(card.novo_prazo).toLocaleDateString() : "Não definido"}  {" "}
-            {card.novo_prazo ? new Date(card.novo_prazo).toLocaleTimeString() : ""}
-          </p>
+          <div className="flex items-center gap-1">
+           <p className="flex items-center gap-1">
+             Prazo Atual: {card.novo_prazo ? new Date(card.novo_prazo).toLocaleDateString() : "Não definido"}  {" "}
+             {card.novo_prazo ? new Date(card.novo_prazo).toLocaleTimeString() : ""}
+            </p>
+            {card.tipo_ocorrencia && (
+            <span className={`ml-5 text-[10px] px-1 py-0.5 rounded-full border ${card.tipo_ocorrencia === "Corretiva" ? "bg-red-500/20 border-red-500 text-red-500" : "bg-blue-500/20 border-blue-500 text-blue-500"}`}>
+              {card.tipo_ocorrencia}
+            </span>
+          )}
+          </div>
           </div>
         </div>
 
@@ -544,6 +551,7 @@ ${linhaPrazo}`;
         <div className="flex flex-row justify-between items-center gap-4">
           <div className="text-primary font-semibold text-lg text-left w-full  text-wrap">
           {card.titulo}
+          
         </div>
         <Edit 
   onClick={() => {
@@ -586,7 +594,9 @@ ${linhaPrazo}`;
             </span>
           </div>
         </div>
+        
       </div>
+      
 
       {/* ⏱ Temporizador ao vivo */}
       <div className="w-full flex items-center justify-center bg-white/5 border border-primary/10 p-2 rounded-full my-2">
@@ -939,6 +949,8 @@ const Painel = () => {
   const [dados, setDados] = useState([]);
   const [dadosEscalonamento, setDadosEscalonamento] = useState([]);
   const [filtroStatus, setFiltroStatus] = useState("ativo");
+    const [filtroTipo, setFiltroTipo] = useState("Todos");
+
    const [editOpen, setEditOpen] = useState(false);
    const [selectedCard, setSelectedCard] = useState(null);
 
@@ -973,12 +985,12 @@ const Painel = () => {
     <div className="fade-in w-full">
       <FormEdit editOpen={editOpen} setEditOpen={setEditOpen} card={selectedCard} />
       {/* Resumo por setor */}
-      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-white p-6 bg-[#11141d] rounded-md mb-4">
+      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-white p-4 bg-[#11141d] rounded-md mb-4">
         {["Externa(NE)", "Externa(NO)", "Interna(NE)", "Interna(NO)", "NOC"].map(
           (setor) => (
             <div
               key={setor}
-              className="w-full h-full flex flex-col items-center justify-between p-2 border border-primary rounded-md bg-black/60"
+              className="w-full h-full flex flex-col items-center justify-between p-1 border border-primary rounded-md bg-black/60"
             >
               <div className="text-xs">{setor}</div>
               <div className="text-primary font-semibold text-2xl">
@@ -991,9 +1003,10 @@ const Painel = () => {
 
       {/* Abas de Filtro */}
       <div className="w-full border-t-2 border-primary flex flex-row gap-2  p-4 rounded-md">
+       
         <button
           onClick={() => setFiltroStatus("ativo")}
-          className={`flex-1 py-3 border border-primary/20 text-center font-semibold rounded-md transition-all ${
+          className={`flex-1 py-3 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer ${
             filtroStatus === "ativo" 
               ? "bg-primary text-white shadow-md shadow-primary/20" 
               : "bg-black/40 text-white/50 hover:bg-primary/20 hover:text-white"
@@ -1003,7 +1016,7 @@ const Painel = () => {
         </button>
         <button
           onClick={() => setFiltroStatus("encerrado")}
-          className={`flex-1 py-3 text-center font-semibold border border-primary/20 rounded-md transition-all ${
+          className={`flex-1 py-3 text-center font-semibold border border-primary/20 rounded-md transition-all cursor-pointer ${
             filtroStatus === "encerrado" 
               ? "bg-primary text-white shadow-md shadow-primary/20" 
               : "bg-black/40 text-white/50 hover:bg-primary/20 hover:text-white"
@@ -1014,7 +1027,17 @@ const Painel = () => {
       </div>
       
    
-    
+   <div className="w-full flex flex-row gap-2 px-4 mb-2">
+      <button
+        onClick={() => setFiltroTipo("Todos")}
+        className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroTipo === "Todos" ? "bg-primary/20 text-white" : ""}`}>Todos ({dados.filter((c)=> c.status === filtroStatus).length})</button>
+      <button 
+        onClick={() => setFiltroTipo("Corretiva")}
+        className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroTipo === "Corretiva" ? "bg-primary/20 text-white" : ""}`}>Corretiva ({dados.filter((c)=> c.tipo_ocorrencia === "Corretiva" && c.status === filtroStatus).length})</button>
+      <button 
+      onClick={() => setFiltroTipo("Preventiva")}
+      className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroTipo === "Preventiva" ? "bg-primary/20 text-white" : ""}`}>Preventiva ({dados.filter((c)=> c.tipo_ocorrencia === "Preventiva" && c.status === filtroStatus).length})</button>
+    </div>
 
       {/* Cards de escalação */}
       <div className="w-full rounded-md p-4">
@@ -1032,7 +1055,7 @@ const Painel = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {dados.filter((card) => card.status === filtroStatus).map((card) => (
+            {dados.filter((card) => card.status === filtroStatus && (filtroTipo === "Todos" || card.tipo_ocorrencia === filtroTipo)).map((card) => (
               <CardItem
                 key={card.id}
                 card={card}

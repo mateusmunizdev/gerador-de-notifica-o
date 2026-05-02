@@ -13,6 +13,7 @@ const Form = ({ open, setOpen }) => {
   const [setor, setSetor] = useState("");
   const [prazoInicial, setPrazoInicial] = useState("");
   const [clientesAfetados, setClientesAfetados] = useState("");
+  const[tipoOcorrencia, setTipoOcorrencia] = useState("");
 
   // input type="date" precisa obrigatoriamente de YYYY-MM-DD
   const [dataInicial, setDataInicial] = useState(
@@ -62,11 +63,27 @@ const Form = ({ open, setOpen }) => {
     },
   ];
 
+  const tiposOcorrencia = [
+    {
+      value: "Corretiva",
+      label: "Corretiva",
+    },
+    {
+      value: "Preventiva",
+      label: "Preventiva",
+    },
+  ];
+
   async function handSubmit(e) {
     e.preventDefault();
 
     if (!titulo.trim()) {
       toast.error("Informe o título");
+      return;
+    }
+
+    if (!tipoOcorrencia) {
+      toast.error("Informe o tipo de ocorrência");
       return;
     }
 
@@ -104,6 +121,7 @@ const { data: usuarioSistema } = await supabase
       data_abertura: dataAbertura,
       prazo_inicial: prazoInicial,
       clientes_afetados: clientesAfetados,
+      tipo_ocorrencia: tipoOcorrencia,
     };
 
     const resultado = await insertRecord(novoChamado);
@@ -112,6 +130,7 @@ const { data: usuarioSistema } = await supabase
       toast.success("Chamado criado com sucesso!");
 
       setTitulo("");
+      setTipoOcorrencia("");
       setProtocolo("");
       setSetor("");
       setPrazoInicial("");
@@ -185,6 +204,19 @@ const { data: usuarioSistema } = await supabase
             type="text"
             onChange={(e) => setTitulo(e.target.value)}
             placeholder="Digite aqui o título..."
+          />
+        </div>
+
+         <div>
+          <label className="font-semibold text-primary">
+            Tipo de ocorrência
+          </label>
+
+          <Select
+            value={tipoOcorrencia}
+            onChange={(e) => setTipoOcorrencia(e.target.value)}
+            options={tiposOcorrencia}
+            placeholder="Digite aqui o tipo de ocorrência..."
           />
         </div>
 
