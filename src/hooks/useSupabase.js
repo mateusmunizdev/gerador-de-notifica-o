@@ -13,7 +13,6 @@ export function useSupabase(tableName) {
         try {
             const payload = {
                 titulo: data.titulo,
-                tipo_ocorrencia: data.tipo_ocorrencia,
                 setor_id: data.setor_id,
                 protocolo: data.protocolo,
                 aberto_por: data.aberto_por,

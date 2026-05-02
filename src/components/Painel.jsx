@@ -1,4 +1,4 @@
-import { Timer, Copy, Send, MessageSquare, X, Loader2, History, AlertCircle, Edit } from "lucide-react";
+import { Timer, Copy, Send, MessageSquare, X, Loader2, History, AlertCircle, Edit, Search } from "lucide-react";
 import ButtonPrimary from "./ui/Button";
 import ModalConfirm from "./ui/ModalConfirm";
 import { useElapsedTime } from "../hooks/useElapsedTime";
@@ -538,11 +538,6 @@ ${linhaPrazo}`;
              Prazo Atual: {card.novo_prazo ? new Date(card.novo_prazo).toLocaleDateString() : "Não definido"}  {" "}
              {card.novo_prazo ? new Date(card.novo_prazo).toLocaleTimeString() : ""}
             </p>
-            {card.tipo_ocorrencia && (
-            <span className={`ml-5 text-[10px] px-1 py-0.5 rounded-full border ${card.tipo_ocorrencia === "Corretiva" ? "bg-red-500/20 border-red-500 text-red-500" : "bg-blue-500/20 border-blue-500 text-blue-500"}`}>
-              {card.tipo_ocorrencia}
-            </span>
-          )}
           </div>
           </div>
         </div>
@@ -590,7 +585,7 @@ ${linhaPrazo}`;
           <div className="flex items-center gap-1">
             <span className="text-xs text-white/60">Clientes Afetados: </span>
             <span className={`font-semibold ${card.clientes_afetados <= 10 ? "text-emerald-500" : card.clientes_afetados <= 100 ? "text-yellow-500" : "text-red-500"}`}>
-              {card.clientes_afetados || "Não informado"}
+              {card.clientes_afetados === 0 ? "Sem Impacto" : card.clientes_afetados === null ? "N/D" : card.clientes_afetados}
             </span>
           </div>
         </div>
@@ -949,7 +944,8 @@ const Painel = () => {
   const [dados, setDados] = useState([]);
   const [dadosEscalonamento, setDadosEscalonamento] = useState([]);
   const [filtroStatus, setFiltroStatus] = useState("ativo");
-    const [filtroTipo, setFiltroTipo] = useState("Todos");
+    const [filtroSetor, setFiltroSetor] = useState("Todos");
+    const [busca, setBusca] = useState("");
 
    const [editOpen, setEditOpen] = useState(false);
    const [selectedCard, setSelectedCard] = useState(null);
@@ -1003,7 +999,6 @@ const Painel = () => {
 
       {/* Abas de Filtro */}
       <div className="w-full border-t-2 border-primary flex flex-row gap-2  p-4 rounded-md">
-       
         <button
           onClick={() => setFiltroStatus("ativo")}
           className={`flex-1 py-3 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer ${
@@ -1026,17 +1021,43 @@ const Painel = () => {
         </button>
       </div>
       
-   
-   <div className="w-full flex flex-row gap-2 px-4 mb-2">
+    <div className="w-full flex flex-row gap-2 px-4 mb-2">
       <button
-        onClick={() => setFiltroTipo("Todos")}
-        className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroTipo === "Todos" ? "bg-primary/20 text-white" : ""}`}>Todos ({dados.filter((c)=> c.status === filtroStatus).length})</button>
+        onClick={() => setFiltroSetor("Todos")}
+        className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroSetor === "Todos" ? "bg-primary/20 text-white" : ""}`}>Todos ({dados.filter((c)=> c.status === filtroStatus).length})</button>
       <button 
-        onClick={() => setFiltroTipo("Corretiva")}
-        className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroTipo === "Corretiva" ? "bg-primary/20 text-white" : ""}`}>Corretiva ({dados.filter((c)=> c.tipo_ocorrencia === "Corretiva" && c.status === filtroStatus).length})</button>
+        onClick={() => setFiltroSetor("NO")}
+        className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroSetor === "NO" ? "bg-primary/20 text-white" : ""}`}>NO ({dados.filter((c)=> c.setores?.sigla.includes("NO") && c.status === filtroStatus).length})</button>
       <button 
-      onClick={() => setFiltroTipo("Preventiva")}
-      className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroTipo === "Preventiva" ? "bg-primary/20 text-white" : ""}`}>Preventiva ({dados.filter((c)=> c.tipo_ocorrencia === "Preventiva" && c.status === filtroStatus).length})</button>
+        onClick={() => setFiltroSetor("NE")}
+        className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroSetor === "NE" ? "bg-primary/20 text-white" : ""}`}>NE ({dados.filter((c)=> c.setores?.sigla.includes("NE") && c.status === filtroStatus).length})</button>
+      <button 
+        onClick={() => setFiltroSetor("NOC")}
+        className={`flex-1 py-1 border border-primary/20 text-center font-semibold rounded-md transition-all cursor-pointer bg-black/40 text-white/50 hover:bg-primary/30 hover:text-white ${filtroSetor === "NOC" ? "bg-primary/20 text-white" : ""}`}>NOC ({dados.filter((c)=> c.setores?.sigla.includes("NOC") && c.status === filtroStatus).length})</button>
+    </div>
+
+    {/* Barra de Pesquisa */}
+    <div className="w-full px-4 mb-4">
+      <div className="relative group">
+        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-primary transition-colors">
+          <Search size={18} />
+        </div>
+        <input
+          type="text"
+          placeholder="Pesquisar por título ou protocolo..."
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          className="w-full bg-black/40 border border-primary/20 rounded-md py-2 pl-10 pr-12 text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-all"
+        />
+        {busca && (
+          <button 
+            onClick={() => setBusca("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-red-500 transition-colors cursor-pointer text-xs font-semibold"
+          >
+            LIMPAR
+          </button>
+        )}
+      </div>
     </div>
 
       {/* Cards de escalação */}
@@ -1055,7 +1076,11 @@ const Painel = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {dados.filter((card) => card.status === filtroStatus && (filtroTipo === "Todos" || card.tipo_ocorrencia === filtroTipo)).map((card) => (
+            {dados.filter((card) => 
+              card.status === filtroStatus && 
+              (filtroSetor === "Todos" || card.setores?.sigla.includes(filtroSetor)) &&
+              (card.titulo?.toLowerCase().includes(busca.toLowerCase()) || card.protocolo?.toLowerCase().includes(busca.toLowerCase()))
+            ).map((card) => (
               <CardItem
                 key={card.id}
                 card={card}

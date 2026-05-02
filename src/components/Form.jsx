@@ -13,7 +13,6 @@ const Form = ({ open, setOpen }) => {
   const [setor, setSetor] = useState("");
   const [prazoInicial, setPrazoInicial] = useState("");
   const [clientesAfetados, setClientesAfetados] = useState("");
-  const[tipoOcorrencia, setTipoOcorrencia] = useState("");
 
   // input type="date" precisa obrigatoriamente de YYYY-MM-DD
   const [dataInicial, setDataInicial] = useState(
@@ -63,16 +62,7 @@ const Form = ({ open, setOpen }) => {
     },
   ];
 
-  const tiposOcorrencia = [
-    {
-      value: "Corretiva",
-      label: "Corretiva",
-    },
-    {
-      value: "Preventiva",
-      label: "Preventiva",
-    },
-  ];
+
 
   async function handSubmit(e) {
     e.preventDefault();
@@ -82,10 +72,7 @@ const Form = ({ open, setOpen }) => {
       return;
     }
 
-    if (!tipoOcorrencia) {
-      toast.error("Informe o tipo de ocorrência");
-      return;
-    }
+
 
     if (!protocolo.trim()) {
       toast.error("Informe o protocolo");
@@ -120,8 +107,7 @@ const { data: usuarioSistema } = await supabase
       aberto_por: usuarioSistema.id,
       data_abertura: dataAbertura,
       prazo_inicial: prazoInicial,
-      clientes_afetados: clientesAfetados,
-      tipo_ocorrencia: tipoOcorrencia,
+      clientes_afetados: clientesAfetados? clientesAfetados : 0,
     };
 
     const resultado = await insertRecord(novoChamado);
@@ -130,7 +116,6 @@ const { data: usuarioSistema } = await supabase
       toast.success("Chamado criado com sucesso!");
 
       setTitulo("");
-      setTipoOcorrencia("");
       setProtocolo("");
       setSetor("");
       setPrazoInicial("");
@@ -207,18 +192,7 @@ const { data: usuarioSistema } = await supabase
           />
         </div>
 
-         <div>
-          <label className="font-semibold text-primary">
-            Tipo de ocorrência
-          </label>
 
-          <Select
-            value={tipoOcorrencia}
-            onChange={(e) => setTipoOcorrencia(e.target.value)}
-            options={tiposOcorrencia}
-            placeholder="Digite aqui o tipo de ocorrência..."
-          />
-        </div>
 
         <div className="flex flex-row gap-4">
           <div className="w-full">

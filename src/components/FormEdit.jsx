@@ -11,7 +11,6 @@ const FormEdit = ({ editOpen, setEditOpen, card }) => {
   const [protocolo, setProtocolo] = useState("");
   const [setor, setSetor] = useState("");
   const [clientesAfetados, setClientesAfetados] = useState("");
-  const [tipoOcorrencia, setTipoOcorrencia] = useState("");
 
   const { updateRecord, loading } = useSupabase("chamados");
 
@@ -21,7 +20,6 @@ const FormEdit = ({ editOpen, setEditOpen, card }) => {
       setProtocolo(card.protocolo || "");
       setSetor(card.setor_id || "");
       setClientesAfetados(card.clientes_afetados || "");
-      setTipoOcorrencia(card.tipo_ocorrencia || "");
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
@@ -31,10 +29,7 @@ const FormEdit = ({ editOpen, setEditOpen, card }) => {
     };
   }, [editOpen, card]);
 
-  const tiposOcorrencia = [
-    { value: "Corretiva", label: "Corretiva" },
-    { value: "Preventiva", label: "Preventiva" },
-  ];
+
 
   const tipoSetor = [
     {
@@ -82,7 +77,6 @@ const FormEdit = ({ editOpen, setEditOpen, card }) => {
       protocolo,
       setor_id: setor,
       clientes_afetados: clientesAfetados,
-      tipo_ocorrencia: tipoOcorrencia,
       updated_at: new Date().toISOString(),
     };
 
@@ -109,7 +103,6 @@ const FormEdit = ({ editOpen, setEditOpen, card }) => {
               alteracoes.push(`Setor: ${setorVelho} → ${setorNovo}`);
             }
             if (card.clientes_afetados !== clientesAfetados) alteracoes.push(`Afetados: "${card.clientes_afetados}" → "${clientesAfetados}"`);
-            if (card.tipo_ocorrencia !== tipoOcorrencia) alteracoes.push(`Tipo: "${card.tipo_ocorrencia}" → "${tipoOcorrencia}"`);
 
             const descAlteracoes = alteracoes.length > 0 ? alteracoes.join(" | ") : "Nenhuma alteração detectada nos campos principais.";
 
@@ -236,17 +229,6 @@ const FormEdit = ({ editOpen, setEditOpen, card }) => {
               value={clientesAfetados}
               onChange={(e) => setClientesAfetados(e.target.value)}
               placeholder="Ex: 50 ou Região X"
-            />
-          </div>
-
-          <div className="w-full">
-            <label className="font-semibold text-primary">
-              Tipo de ocorrência
-            </label>
-            <Select
-              value={tipoOcorrencia}
-              onChange={(e) => setTipoOcorrencia(e.target.value)}
-              options={tiposOcorrencia}
             />
           </div>
         </div>
