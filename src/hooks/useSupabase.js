@@ -110,8 +110,33 @@ export function useSupabase(tableName) {
 
 
 
+    // Atualizar registro
+    const updateRecord = useCallback(async (id, data) => {
+        setLoading(true);
+        setError(null);
+
+        try {
+            const { data: response, error: supabaseError } = await supabase
+                .from(tableName)
+                .update(data)
+                .eq("id", id)
+                .select();
+
+            if (supabaseError) throw supabaseError;
+
+            return response;
+        } catch (err) {
+            setError(err.message);
+            console.error("Erro na atualização:", err);
+            return null;
+        } finally {
+            setLoading(false);
+        }
+    }, [tableName]);
+
     return {
         insertRecord,
+        updateRecord,
         fetchRecords,
         fetchEscalonamento,
         loading,

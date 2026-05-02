@@ -1,4 +1,4 @@
-import { Timer, Copy, Send, MessageSquare, X, Loader2, History, AlertCircle } from "lucide-react";
+import { Timer, Copy, Send, MessageSquare, X, Loader2, History, AlertCircle, Edit } from "lucide-react";
 import ButtonPrimary from "./ui/Button";
 import ModalConfirm from "./ui/ModalConfirm";
 import { useElapsedTime } from "../hooks/useElapsedTime";
@@ -6,6 +6,7 @@ import { useSupabase } from "../hooks/useSupabase";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { supabase } from "../utils/supabase";
+import FormEdit from "./FormEdit";
 
 /* ─────────────────────────────────────────────
    Utilitário de Cores
@@ -113,7 +114,7 @@ async function handleEscalonar(chamado, destinatario, novoPrazo) {
 /* ─────────────────────────────────────────────
    Subcomponente: Card Individual
  ───────────────────────────────────────────── */
-const CardItem = ({ card, dadosEscalonamento }) => {
+const CardItem = ({ card, dadosEscalonamento, setEditOpen, setSelectedCard }) => {
   const startISO = card.data_abertura;
   const endISO = card.status === "encerrado" ? card.data_encerramento : null;
   const elapsed = useElapsedTime(startISO, endISO);
@@ -138,6 +139,7 @@ const CardItem = ({ card, dadosEscalonamento }) => {
   const [isFinalizando, setIsFinalizando] = useState(false);
   const [historicoIds, setHistoricoIds] = useState([]);
   const [isLoadingHistoricoIds, setIsLoadingHistoricoIds] = useState(true);
+  const [observacaoEncerramento, setObservacaoEncerramento] = useState("");
 
   // Bloquear scroll do body quando qualquer modal estiver aberto
   useEffect(() => {
@@ -182,6 +184,11 @@ useEffect(() => {
 
 
   async function handleFinalizar() {
+    if (!observacaoEncerramento.trim()) {
+      toast.error("A observação de encerramento é obrigatória");
+      return;
+    }
+
     setIsFinalizando(true);
     // usuário autenticado
     const {
@@ -207,11 +214,6 @@ useEffect(() => {
       return;
     }
 
-
-
-
-    
-
     // calcular duração
     const abertura = new Date(card.data_abertura);
     const encerramento = new Date();
@@ -230,6 +232,7 @@ useEffect(() => {
         data_encerramento: encerramento.toISOString(),
         encerrado_por: usuarioSistema.id,
         tempo_total: tempoTotal,
+        observacao_encerramento: observacaoEncerramento,
         updated_at: encerramento.toISOString(),
       })
       .eq("id", card.id);
@@ -254,7 +257,7 @@ useEffect(() => {
           escalonado_por: usuarioSistema.id,
           destinatario_id: destId,
           data_escalonamento: encerramento.toISOString(),
-          observacao: `Chamado encerrado por ${usuarioSistema.nome}`,
+          observacao: `Chamado encerrado por ${usuarioSistema.nome}. Observação: ${observacaoEncerramento}`,
         },
       ]);
 
@@ -509,6 +512,7 @@ ${linhaPrazo}`;
          
         </span>
       )}
+      
       <div className="w-full flex flex-col gap-1 justify-center items-start">
         {/* Data de abertura */}
         <div className="text-xs text-white/60 border-b border-white/10 w-full py-1 flex flex-col gap-1">
@@ -537,9 +541,20 @@ ${linhaPrazo}`;
         </div>
 
         {/* Título */}
-        <div className="text-primary font-semibold text-lg text-left w-full  text-wrap">
+        <div className="flex flex-row justify-between items-center gap-4">
+          <div className="text-primary font-semibold text-lg text-left w-full  text-wrap">
           {card.titulo}
         </div>
+        <Edit 
+  onClick={() => {
+    setSelectedCard(card);
+    setEditOpen(true);
+  }} 
+  className="cursor-pointer text-white/50 hover:text-primary transition-colors" 
+  size={20}
+/>
+        </div>
+        
 
         {/* Detalhes */}
         <div className="w-full flex flex-row items-center gap-4">
@@ -650,6 +665,10 @@ ${linhaPrazo}`;
                       {hist.observacao?.includes("Chamado encerrado") ? (
                          <span className="font-semibold text-red-400">
                            Ação: Encerramento do Chamado
+                         </span>
+                      ) : hist.observacao?.includes("Chamado editado") ? (
+                         <span className="font-semibold text-blue-400">
+                           Ação: Edição de Chamado
                          </span>
                       ) : (
                          <>
@@ -859,15 +878,56 @@ ${linhaPrazo}`;
         )}
       </div>
 
-      <ModalConfirm
-        isOpen={isFinalizarConfirmOpen}
-        onClose={() => setIsFinalizarConfirmOpen(false)}
-        onConfirm={handleFinalizar}
-        title="Finalizar Chamado"
-        message={`Deseja realmente encerrar este chamado? Esta ação registrará o tempo total de atendimento.`}
-        confirmText={isFinalizando ? "Finalizando..." : "Finalizar Chamado"}
-        type="warning"
-      />
+      {/* Modal de Confirmação de Finalização com Observação */}
+      {isFinalizarConfirmOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={() => setIsFinalizarConfirmOpen(false)} />
+          <div className="relative bg-[#11141d] border border-white/10 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="p-6">
+              <div className="flex justify-between items-start mb-4">
+                <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white">
+                  <AlertCircle size={24} />
+                </div>
+                <button onClick={() => setIsFinalizarConfirmOpen(false)} className="text-white/40 hover:text-white transition-colors p-1">
+                  <X size={20} />
+                </button>
+              </div>
+              
+              <h3 className="text-xl font-bold text-white mb-2">Finalizar Chamado</h3>
+              <p className="text-white/60 text-sm mb-4">
+                Deseja realmente encerrar este chamado? Esta ação registrará o tempo total de atendimento.
+              </p>
+
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-semibold text-primary">Observação de Encerramento (Obrigatório)</label>
+                <textarea
+                  value={observacaoEncerramento}
+                  onChange={(e) => setObservacaoEncerramento(e.target.value)}
+                  className="w-full bg-black/40 border border-gray-600/40 rounded-lg p-3 text-white text-sm focus:outline-none focus:border-primary min-h-[100px] resize-none"
+                  placeholder="Descreva o que foi feito para solucionar o chamado..."
+                  required
+                />
+              </div>
+            </div>
+            
+            <div className="flex gap-3 p-6 pt-0">
+              <button
+                onClick={() => setIsFinalizarConfirmOpen(false)}
+                className="flex-1 py-3 rounded-xl bg-white/5 text-white/70 font-semibold hover:bg-white/10 transition-all border border-white/5"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleFinalizar}
+                disabled={isFinalizando || !observacaoEncerramento.trim()}
+                className="flex-1 py-3 rounded-xl bg-primary text-white font-semibold transition-all hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {isFinalizando ? <Loader2 size={18} className="animate-spin" /> : "Finalizar Chamado"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -879,6 +939,8 @@ const Painel = () => {
   const [dados, setDados] = useState([]);
   const [dadosEscalonamento, setDadosEscalonamento] = useState([]);
   const [filtroStatus, setFiltroStatus] = useState("ativo");
+   const [editOpen, setEditOpen] = useState(false);
+   const [selectedCard, setSelectedCard] = useState(null);
 
   const { fetchRecords } = useSupabase("chamados");
   useEffect(() => {
@@ -909,6 +971,7 @@ const Painel = () => {
 
   return (
     <div className="fade-in w-full">
+      <FormEdit editOpen={editOpen} setEditOpen={setEditOpen} card={selectedCard} />
       {/* Resumo por setor */}
       <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-white p-6 bg-[#11141d] rounded-md mb-4">
         {["Externa(NE)", "Externa(NO)", "Interna(NE)", "Interna(NO)", "NOC"].map(
@@ -974,6 +1037,8 @@ const Painel = () => {
                 key={card.id}
                 card={card}
                 dadosEscalonamento={dadosEscalonamento}
+                setEditOpen={setEditOpen}
+                setSelectedCard={setSelectedCard}
               />
             ))}
           </div>

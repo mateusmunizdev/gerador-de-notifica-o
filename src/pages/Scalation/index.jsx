@@ -3,11 +3,14 @@ import { useState } from "react";
 import { Workflow } from "lucide-react";
 import Painel from "../../components/Painel";
 
+
 const Scalation = () => {
     const [open, setOpen] = useState(false);
+   
     return (
         <div className="min-h-screen bg-linear-to-tr from-[#05070d] via-[#111a2d] to-[#030508] p-4">
            <Form open={open} setOpen={setOpen} />
+        
           <div className="fade-in w-full flex justify-between items-center mb-6 border-b border-white/10 pb-4">
              <h1 className="text-2xl font-bold text-primary flex items-center gap-3">
                <Workflow size={28} /> <span>Escalation Serviços Técnicos</span>
