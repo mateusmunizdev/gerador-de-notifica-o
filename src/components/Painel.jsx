@@ -4,6 +4,7 @@ import ModalConfirm from "./ui/ModalConfirm";
 import { useElapsedTime } from "../hooks/useElapsedTime";
 import { useSupabase } from "../hooks/useSupabase";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "react-toastify";
 import { supabase } from "../utils/supabase";
 import FormEdit from "./FormEdit";
@@ -115,6 +116,8 @@ async function handleEscalonar(chamado, destinatario, novoPrazo) {
    Subcomponente: Card Individual
  ───────────────────────────────────────────── */
 const CardItem = ({ card, dadosEscalonamento, setEditOpen, setSelectedCard }) => {
+
+  console.log(card);
   const startISO = card.data_abertura;
   const endISO = card.status === "encerrado" ? card.data_encerramento : null;
   const elapsed = useElapsedTime(startISO, endISO);
@@ -331,7 +334,8 @@ useEffect(() => {
     const prazoRaw = card.novo_prazo || card.prazo_inicial || card.prazo || "Não informado";
     const prazo = formatPrazo(prazoRaw);
     const prazoInicial = formatPrazo(card.prazo_inicial || "Não informado");
-    
+    const notaCard = notas.length > 0 ? notas[notas.length - 1].nota : "";
+    console.log(notaCard);
     let cabecalho = "";
     let linhaPrazo = `Prazo: ${prazo}`;
     const nivel = escalonamento.cargos?.nivel;
@@ -370,7 +374,10 @@ ${titulo} (Protocolo: ${protocolo})
 Abertura do chamado: ${abertura}
 Prazo inicial: ${prazoInicial}
 Clientes afetados: ${afetados}
-${linhaPrazo}`;
+${linhaPrazo}
+${notaCard ? `Observação: ${notaCard}` : ""}
+
+`;
   };
 
   const handleCopy = (escalonamento) => {
@@ -635,23 +642,26 @@ ${linhaPrazo}`;
       </div>
 
       {/* Modal de Histórico */}
-      {isHistoricoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 transition-opacity">
-          <div className="bg-[#11141d] border border-primary/20 w-full max-w-lg rounded-xl flex flex-col shadow-2xl">
-            <div className="flex justify-between items-center p-4 border-b border-white/10 bg-black/40 rounded-t-xl">
-              <h3 className="text-white font-semibold flex items-center gap-2">
-                <History size={18} className="text-primary" />
-                Histórico do Chamado: {card.protocolo}
+      {isHistoricoModalOpen && createPortal(
+        <div className="fixed inset-0 z-[150] flex items-start justify-center p-2 md:p-6 bg-black/80 backdrop-blur-sm transition-all duration-300 overflow-y-auto">
+          <div className="absolute inset-0" onClick={() => setIsHistoricoModalOpen(false)} />
+          <div className="relative w-full max-w-lg bg-[#11141d] border border-white/10 rounded-2xl shadow-2xl animate-in fade-in zoom-in duration-300 flex flex-col mt-10 mb-10 max-h-[85vh]">
+            <div className="flex justify-between items-center p-5 border-b border-white/10 bg-[#11141d] rounded-t-2xl z-10">
+              <h3 className="text-white font-bold flex items-center gap-3">
+                <div className="p-2 bg-primary/20 rounded-lg">
+                  <History size={18} className="text-primary" />
+                </div>
+                Histórico do Chamado
               </h3>
               <button 
                 onClick={() => setIsHistoricoModalOpen(false)}
-                className="text-white/60 hover:text-white transition-colors cursor-pointer p-1"
+                className="text-white/40 hover:text-white hover:bg-white/5 rounded-full transition-all p-2"
               >
                 <X size={20} />
               </button>
             </div>
             
-            <div className="p-4 flex flex-col gap-3 max-h-[600px] overflow-y-auto">
+            <div className="p-6 pt-16 flex flex-col gap-3 overflow-y-auto custom-scrollbar flex-1 rounded-b-2xl">
               {isLoadingHistorico ? (
                 <div className="flex justify-center items-center py-8">
                   <Loader2 className="animate-spin text-primary" size={24} />
@@ -693,11 +703,12 @@ ${linhaPrazo}`;
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Modal de Escalonamento */}
-      {escalonarTarget && (
+      {escalonarTarget && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 transition-opacity">
           <div className="bg-[#11141d] border border-primary/20 w-full max-w-sm rounded-xl flex flex-col shadow-2xl p-6 gap-4">
             <div className="flex justify-between items-center">
@@ -746,27 +757,31 @@ ${linhaPrazo}`;
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Modal de Notas */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 transition-opacity">
-          <div className="bg-[#11141d] border border-primary/20 w-full max-w-lg rounded-xl flex flex-col shadow-2xl">
-            <div className="flex justify-between items-center p-4 border-b border-white/10 bg-black/40 rounded-t-xl">
-              <h3 className="text-primary font-semibold flex items-center gap-2">
-                <MessageSquare size={18} />
-                Notas do Chamado: {card.protocolo}
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 z-[200] flex items-start justify-center p-2 md:p-6 bg-black/85 backdrop-blur-md transition-all duration-300 overflow-y-auto">
+          <div className="absolute inset-0" onClick={() => setIsModalOpen(false)} />
+          <div className="relative w-full max-w-2xl bg-[#11141d] border border-primary/30 rounded-2xl shadow-2xl animate-in fade-in zoom-in duration-300 flex flex-col mt-12 mb-12 max-h-[85vh]">
+            <div className="flex justify-between items-center p-5 border-b border-white/10 bg-[#11141d] rounded-t-2xl z-20">
+              <h3 className="text-white font-bold flex items-center gap-3">
+                <div className="p-2 bg-primary/20 rounded-lg">
+                  <MessageSquare size={20} className="text-primary" />
+                </div>
+                NOTAS E OBSERVAÇÕES
               </h3>
               <button 
                 onClick={() => setIsModalOpen(false)}
-                className="text-white/60 hover:text-white transition-colors cursor-pointer p-1"
+                className="text-white/40 hover:text-white hover:bg-white/5 rounded-full transition-all p-2"
               >
-                <X size={20} />
+                <X size={24} />
               </button>
             </div>
             
-            <div className="p-4 flex flex-col gap-3 max-h-[60vh] overflow-y-auto">
+            <div className="p-6 pt-16 flex flex-col gap-4 overflow-y-auto custom-scrollbar flex-1">
               {isLoadingNotasList ? (
                 <div className="flex justify-center items-center py-8">
                   <Loader2 className="animate-spin text-primary" size={24} />
@@ -788,7 +803,7 @@ ${linhaPrazo}`;
               )}
             </div>
 
-            <div className="p-4 border-t border-white/10 bg-black/40 rounded-b-xl">
+            <div className="p-6 border-t border-white/5 bg-black/40 rounded-b-2xl">
               <div className="w-full flex justify-center items-center">
                  <textarea
                    value={novaNota}
@@ -806,7 +821,8 @@ ${linhaPrazo}`;
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
      
       <div className="w-full flex flex-col gap-2 text-white">
@@ -884,7 +900,7 @@ ${linhaPrazo}`;
       </div>
 
       {/* Modal de Confirmação de Finalização com Observação */}
-      {isFinalizarConfirmOpen && (
+      {isFinalizarConfirmOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={() => setIsFinalizarConfirmOpen(false)} />
           <div className="relative bg-[#11141d] border border-white/10 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
@@ -931,7 +947,8 @@ ${linhaPrazo}`;
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -949,6 +966,7 @@ const Painel = () => {
 
    const [editOpen, setEditOpen] = useState(false);
    const [selectedCard, setSelectedCard] = useState(null);
+   const [viewingCard, setViewingCard] = useState(null);
 
   const { fetchRecords } = useSupabase("chamados");
   useEffect(() => {
@@ -1060,7 +1078,7 @@ const Painel = () => {
       </div>
     </div>
 
-      {/* Cards de escalação */}
+      {/* Cards de escalação ou Lista de Encerrados */}
       <div className="w-full rounded-md p-4">
         {dados.filter((card) => card.status === filtroStatus).length === 0 ? (
           <div className="w-full flex flex-col items-center justify-center p-12 border border-dashed border-gray-600/30 rounded-xl bg-black/20 text-white/50">
@@ -1074,10 +1092,10 @@ const Painel = () => {
               {filtroStatus === "ativo" ? "Não há chamados abertos no momento." : "Você ainda não tem chamados encerrados."}
             </p>
           </div>
-        ) : (
+        ) : filtroStatus === "ativo" ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {dados.filter((card) => 
-              card.status === filtroStatus && 
+              card.status === "ativo" && 
               (filtroSetor === "Todos" || card.setores?.sigla.includes(filtroSetor)) &&
               (card.titulo?.toLowerCase().includes(busca.toLowerCase()) || card.protocolo?.toLowerCase().includes(busca.toLowerCase()))
             ).map((card) => (
@@ -1090,8 +1108,87 @@ const Painel = () => {
               />
             ))}
           </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div className="w-full bg-black/40 border border-primary/20 rounded-t-lg p-3 grid grid-cols-12 text-xs font-bold text-primary uppercase tracking-wider">
+              <div className="col-span-1 text-center">#</div>
+              <div className="col-span-7">Descrição</div>
+              <div className="col-span-4 text-right">Protocolo</div>
+            </div>
+            <div className="flex flex-col gap-1">
+              {dados
+                .filter((card) => 
+                  card.status === "encerrado" && 
+                  (filtroSetor === "Todos" || card.setores?.sigla.includes(filtroSetor)) &&
+                  (card.titulo?.toLowerCase().includes(busca.toLowerCase()) || card.protocolo?.toLowerCase().includes(busca.toLowerCase()))
+                )
+                .sort((a, b) => new Date(b.data_encerramento) - new Date(a.data_encerramento))
+                .map((card, index) => (
+                  <div 
+                    key={card.id}
+                    onClick={() => setViewingCard(card)}
+                    className="w-full bg-white/5 border border-white/10 hover:bg-primary/10 hover:border-primary/30 p-3 grid grid-cols-12 items-center rounded-md transition-all cursor-pointer group"
+                  >
+                    <div className="col-span-1 text-center text-white/40 group-hover:text-primary font-mono text-sm">
+                      {index + 1}
+                    </div>
+                    <div className="col-span-7 text-white font-medium truncate pr-4">
+                      {card.titulo}
+                    </div>
+                    <div className="col-span-4 text-right text-white/60 font-mono text-xs group-hover:text-white transition-colors">
+                      {card.protocolo}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
         )}
       </div>
+
+      {/* Modal de Detalhes do Chamado Encerrado */}
+      {viewingCard && createPortal(
+        <div className="fixed inset-0 z-[110] flex items-start justify-center p-2 md:p-6 bg-black/80 backdrop-blur-sm transition-all duration-300 overflow-y-auto">
+          <div 
+            className="absolute inset-0" 
+            onClick={() => setViewingCard(null)} 
+          />
+          <div className="relative w-full max-w-2xl bg-[#11141d] border border-white/10 rounded-2xl shadow-2xl animate-in fade-in zoom-in duration-300 flex flex-col mt-10 mb-10 max-h-[85vh]">
+            <div className="flex justify-between items-center p-5 border-b border-white/10 bg-[#11141d] rounded-t-2xl z-10">
+              <h3 className="text-white font-bold text-lg flex items-center gap-3">
+                <div className="p-2 bg-primary/20 rounded-lg">
+                  <AlertCircle className="text-primary" size={20} />
+                </div>
+                Detalhes do Chamado
+              </h3>
+              <button 
+                onClick={() => setViewingCard(null)}
+                className="text-white/40 hover:text-white hover:bg-white/5 rounded-full transition-all p-2"
+              >
+                <X size={24} />
+              </button>
+            </div>
+            
+            <div className="p-6 pt-20 overflow-y-auto custom-scrollbar flex-1 rounded-b-2xl">
+              <div className="animate-in fade-in slide-in-from-top-4 duration-500">
+                <CardItem
+                  card={viewingCard}
+                  dadosEscalonamento={dadosEscalonamento}
+                  setEditOpen={setEditOpen}
+                  setSelectedCard={setSelectedCard}
+                />
+              </div>
+              <div className="h-10" /> {/* Spacer inferior para garantir respiro */}
+            </div>
+            
+            <div className="p-4 border-t border-white/5 bg-black/20 text-center">
+              <p className="text-xs text-white/30 uppercase tracking-widest font-semibold">
+                Modo de Visualização • Protocolo {viewingCard.protocolo}
+              </p>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 };

@@ -80,7 +80,7 @@ const Header = () => {
 
   const isActive = (linkItem) => {
     return location.pathname === linkItem.path
-      ? `${linkItem.name === "Gera Cards" ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30" : "bg-primary/20 text-primary border-primary/50 hover:bg-primary/30"}`
+      ? `${linkItem.name === "Gera Cards" ? "bg-primary/20 text-white border-primary/50 hover:bg-primary/30" : "bg-primary/20 text-white border-primary/50 hover:bg-primary/30"}`
       : `text-slate-400 hover:text-white border-white/20 hover:bg-white/5 hover:text-white`;
   };
 
@@ -90,7 +90,7 @@ const Header = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-white/10 shadow-lg">
+    <header className="sticky top-0 z-[10] bg-slate-900/80 backdrop-blur-md border-b border-white/10 shadow-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
@@ -99,8 +99,8 @@ const Header = () => {
             <div className="flex items-center gap-2 group cursor-pointer">
               <div className={`p-2 bg-linear-to-tr rounded-lg group-hover:shadow-[0_0_20px_rgba(147,51,234,0.5)] transition-all duration-300 ${
                 location.pathname === "/"
-                  ? "from-emerald-500 to-teal-500 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                  : "from-primary to-emerald-400 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
+                  ? "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
+                  : "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
               }`}>
                 <BrainCircuit className="h-6 w-6 text-white" />
               </div>

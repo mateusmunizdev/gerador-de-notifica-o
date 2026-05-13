@@ -230,13 +230,12 @@ SUPERVISOR: @
 
   console.log(redeAfetada);
 
-  const errorClass = "bg-red-500/20 border-red-500 hover:bg-red-500/10";
-  const normalClass = "bg-white/20 border-white/30 hover:bg-white/25";
+  const errorClass = "bg-red-500/10 border-red-500/50 hover:border-red-500 focus:border-red-500 transition-all";
+  const normalClass = "bg-black/40 border-primary/20 hover:border-primary/40 focus:border-primary text-white transition-all";
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900
- p-4"
+      className="min-h-screen bg-linear-to-tr from-[#05070d] via-[#111a2d] to-[#030508] p-4"
     >
       <div className="max-w-7xl mx-auto">
         {/* Header com Toggle */}
@@ -252,7 +251,7 @@ SUPERVISOR: @
               }}
               className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300  flex items-center gap-2 ${
                 typeCard === "desk"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg"
+                  ? "bg-primary text-white shadow-lg"
                   : "text-white/70 hover:text-white"
               }`}
             >
@@ -265,7 +264,7 @@ SUPERVISOR: @
               }}
               className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300 flex items-center gap-2 ${
                 typeCard === "telegram"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg"
+                  ? "bg-primary text-white shadow-lg"
                   : "text-white/70 hover:text-white"
               }`}
             >
@@ -279,7 +278,7 @@ SUPERVISOR: @
         <div className="flex flex-col justify-center md:flex-row gap-4">
           {/* Formulário - Ocupa 2 colunas */}
           <div className=" flex-[2] lg:col-span-2">
-            <div className="bg-white/10 backdrop-blur-lg rounded-xl p-5 shadow-2xl border border-white/20 animate-slideInLeft h-full">
+            <div className="bg-black/60 backdrop-blur-lg rounded-xl p-5 shadow-2xl border border-white/5 animate-slideInLeft h-full">
               {typeCard === "desk" ? (
                 <div className="space-y-4 h-fit">
                   <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
@@ -301,7 +300,7 @@ SUPERVISOR: @
                         }}
                         type="text"
                         placeholder="Digite o nome da cidade..."
-                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.cidade ? errorClass : normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.cidade ? errorClass : normalClass}`}
                       />
                     </label>
 
@@ -318,7 +317,7 @@ SUPERVISOR: @
                           setDescricaoRede("");
                           clearError("tipoConexao");
                         }}
-                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.tipoConexao ? errorClass : normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.tipoConexao ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --Selecione--
@@ -345,7 +344,7 @@ SUPERVISOR: @
                           }}
                           type="text"
                           placeholder="Exemplo: A ..."
-                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.setor ? errorClass : normalClass}`}
+                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.setor ? errorClass : normalClass}`}
                         />
                       </label>
                     )}
@@ -362,7 +361,7 @@ SUPERVISOR: @
                                 setRedeAfetada(e.target.value);
                                 clearError("redeAfetada");
                             }}
-                            className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.redeAfetada ? errorClass : normalClass}`}
+                            className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.redeAfetada ? errorClass : normalClass}`}
                           >
                             <option value="" className="bg-slate-800">
                               --Selecione--
@@ -384,7 +383,7 @@ SUPERVISOR: @
                                 setRedeAfetada(e.target.value);
                                 clearError("redeAfetada");
                             }}
-                            className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.redeAfetada ? errorClass : normalClass}`}
+                            className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.redeAfetada ? errorClass : normalClass}`}
                           >
                             <option value="" className="bg-slate-800">
                               --Selecione--
@@ -420,7 +419,7 @@ SUPERVISOR: @
                           }}
                           type="text"
                           placeholder="Exemplo: VJT AA.1.1.1 ... Online-5Ghz ...."
-                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.descricaoRede ? errorClass : normalClass}`}
+                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.descricaoRede ? errorClass : normalClass}`}
                         />
                       </label>
                     )}
@@ -439,7 +438,7 @@ SUPERVISOR: @
                         }}
                         type="text"
                         placeholder="Digite a localização do incidente"
-                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.localizacao ? errorClass : normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.localizacao ? errorClass : normalClass}`}
                       />
                     </label>
 
@@ -454,7 +453,7 @@ SUPERVISOR: @
                             setOcorrencia(e.target.value);
                             clearError("ocorrencia");
                         }}
-                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.ocorrencia ? errorClass : normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.ocorrencia ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --Selecione--
@@ -509,7 +508,7 @@ SUPERVISOR: @
                         onWheel={(e) => e.target.blur()}
                         type="number"
                         placeholder="Quantidade de clientes afetados"
-                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${normalClass}`}
                       />
                     </label>
 
@@ -523,7 +522,7 @@ SUPERVISOR: @
                         onChange={(e) => setObservacao(e.target.value)}
                         placeholder="Digite sua observação"
                         rows={2}
-                        className="w-full p-2 text-sm rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/25 resize-none"
+                        className={`w-full p-2 text-sm rounded-lg border focus:outline-none focus:ring-1 focus:ring-primary/50 resize-none ${normalClass}`}
                       ></textarea>
                     </label>
                   </div>
@@ -531,9 +530,7 @@ SUPERVISOR: @
                   {/* Botão Enviar */}
                   <button
                     onClick={handleSubmitDesk}
-                    className="w-full uppercase bg-gradient-to-r from-emerald-500 to-teal-500
-                    hover:from-emerald-600 hover:to-teal-600
-                    text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                    className="w-full uppercase bg-primary hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
                   >
                     Gerar card DESK
                   </button>
@@ -559,7 +556,7 @@ SUPERVISOR: @
                         }}
                         type="text"
                         placeholder="Descrição"
-                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.descricaoTelegram ? errorClass : normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.descricaoTelegram ? errorClass : normalClass}`}
                       />
                     </label>
 
@@ -574,7 +571,7 @@ SUPERVISOR: @
                             setNpAtiva(e.target.value);
                             clearError("npAtiva");
                         }}
-                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.npAtiva ? errorClass : normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.npAtiva ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --selecione--
@@ -600,7 +597,7 @@ SUPERVISOR: @
                             setChamado(e.target.value);
                             clearError("chamado");
                         }}
-                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.chamado ? errorClass : normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.chamado ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --selecione--
@@ -629,7 +626,7 @@ SUPERVISOR: @
                           }}
                           type="text"
                           placeholder="Digite o protocolo do chamado"
-                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.protocolo ? errorClass : normalClass}`}
+                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.protocolo ? errorClass : normalClass}`}
                         />
                       </label>
                     )}
@@ -646,7 +643,7 @@ SUPERVISOR: @
                             setStatus(e.target.value);
                             clearError("status");
                         }}
-                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 cursor-pointer ${errors.status ? errorClass : normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.status ? errorClass : normalClass}`}
                       >
                         <option value="" className="bg-slate-800">
                           --Selecione--
@@ -686,7 +683,7 @@ SUPERVISOR: @
                         type="number"
                          onWheel={(e) => e.target.blur()}
                         placeholder="Digite a quantidade de afetados"
-                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 ${errors.clientesAfetados ? errorClass : normalClass}`}
+                        className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.clientesAfetados ? errorClass : normalClass}`}
                       />
                     </label>
                   </div>
@@ -694,9 +691,7 @@ SUPERVISOR: @
                   {/* Botão Enviar */}
                   <button
                     onClick={handleSubmitTelegram}
-                   className="w-full uppercase bg-gradient-to-r from-emerald-500 to-teal-500
-                    hover:from-emerald-600 hover:to-teal-600
-                    text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                   className="w-full uppercase bg-primary hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
                   >
                     Gerar Card Telegram
                   </button>
@@ -706,32 +701,28 @@ SUPERVISOR: @
           </div>
 
           {/* Preview/Info - Ocupa 1 coluna */}
-          <div className=" flex-1 bg-white/10 backdrop-blur-lg rounded-xl p-3 shadow-2xl border border-white/20 animate-slideInRight">
+          <div className=" flex-1 bg-black/60 backdrop-blur-lg rounded-xl p-4 shadow-2xl border border-white/5 animate-slideInRight">
             <h3 className="text-lg font-bold text-white mb-1  flex items-center gap-2">
               Preview card Desk
             </h3>
             <div className="text-white/80 leading-relaxed text-sm">
               {cardDesk === "" ? (
-                <p className="mb-3 bg-white/10 p-8 text-center  rounded-lg hover:bg-white/20 transition-all duration-300 cursor-pointer">
+                <p className="mb-3 bg-black/40 border border-white/5 p-8 text-center rounded-lg text-white/20 italic select-none">
                   Vazio
                 </p>
               ) : (
-               <><div className=" whitespace-pre-line text-xs bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all duration-300 cursor-pointer text-wrap">
+               <><div className=" whitespace-pre-line text-xs bg-black/40 border border-white/5 p-3 rounded-lg hover:bg-black/50 transition-all duration-300 cursor-pointer text-wrap">
                   {cardDesk}
                   
-                </div> <div className="mt-2 flex items-center gap-2" >  <button
+                </div> <div className="mt-2 flex items-center gap-2" >                    <button
                     onClick={copiarCardDesk}
-                    className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 uppercase
-hover:from-emerald-600 hover:to-teal-600
- text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                    className="w-full bg-primary uppercase hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
                   >
                     Copiar
                   </button>
-                     <button
+                  <button
                     onClick={limparCardDesk}
-                    className="w-full bg-gradient-to-r from-neutral-600 to-neutral-500 uppercase
-hover:from-neutral-700 hover:to-neutral-600
- text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                    className="w-full bg-white/5 hover:bg-white/10 uppercase text-white/60 hover:text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 transform active:scale-95 mt-3 text-sm border border-white/5"
                   >
                     Limpar
                   </button>
@@ -742,26 +733,22 @@ hover:from-neutral-700 hover:to-neutral-600
               Preview card Telegram
             </h3>
             <div className="text-white/80 leading-relaxed text-sm">   {cardTelegram === "" ? (
-                <p className="mb-3 bg-white/10 p-8 text-center  rounded-lg hover:bg-white/20 transition-all duration-300 cursor-pointer">
+                <p className="mb-3 bg-black/40 border border-white/5 p-8 text-center rounded-lg text-white/20 italic select-none">
                   Vazio
                 </p>
               ) : (
-                <><div className=" whitespace-pre-line text-xs bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all duration-300 cursor-pointer text-wrap">
+                <><div className=" whitespace-pre-line text-xs bg-black/40 border border-white/5 p-3 rounded-lg hover:bg-black/50 transition-all duration-300 cursor-pointer text-wrap">
                   {cardTelegram}
                   
                 </div> <div className="mt-2 flex items-center gap-2" >  <button
                     onClick={copiarCardTelegram}
-                    className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 uppercase
-hover:from-emerald-600 hover:to-teal-600
- text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                    className="w-full bg-primary uppercase hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
                   >
                     Copiar
                   </button>
-                     <button
+                  <button
                     onClick={limparCardTelegram}
-                    className="w-full bg-gradient-to-r from-neutral-600 to-neutral-500 uppercase
-hover:from-neutral-700 hover:to-neutral-600
- text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                    className="w-full bg-white/5 hover:bg-white/10 uppercase text-white/60 hover:text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 transform active:scale-95 mt-3 text-sm border border-white/5"
                   >
                     Limpar
                   </button>
