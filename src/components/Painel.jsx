@@ -117,7 +117,7 @@ async function handleEscalonar(chamado, destinatario, novoPrazo) {
  ───────────────────────────────────────────── */
 const CardItem = ({ card, dadosEscalonamento, setEditOpen, setSelectedCard, onRefresh, refreshTrigger }) => {
 
-  console.log(card);
+  
   const startISO = card.data_abertura;
   const endISO = card.status === "encerrado" ? card.data_encerramento : null;
   const elapsed = useElapsedTime(startISO, endISO);
@@ -335,7 +335,7 @@ useEffect(() => {
     const prazo = formatPrazo(prazoRaw);
     const prazoInicial = formatPrazo(card.prazo_inicial || "Não informado");
     const notaCard = notas.length > 0 ? notas[notas.length - 1].nota : "";
-    console.log(notaCard);
+    
     let cabecalho = "";
     let linhaPrazo = `Prazo: ${prazo}`;
     const nivel = escalonamento.cargos?.nivel;

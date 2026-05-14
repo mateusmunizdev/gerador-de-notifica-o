@@ -228,7 +228,7 @@ SUPERVISOR: @
     toast.success("O card foi limpo com sucesso!");
   };
 
-  console.log(redeAfetada);
+ 
 
   const errorClass = "bg-red-500/10 border-red-500/50 hover:border-red-500 focus:border-red-500 transition-all";
   const normalClass = "bg-black/40 border-primary/20 hover:border-primary/40 focus:border-primary text-white transition-all";

@@ -1,5 +1,5 @@
 import Form from "../../components/Form";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Workflow, RefreshCcw, Clock } from "lucide-react";
 import Painel from "../../components/Painel";
 
@@ -11,16 +11,16 @@ const Scalation = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [lastUpdated, setLastUpdated] = useState(new Date());
 
-    const handleRefresh = () => {
+    const handleRefresh = useCallback(() => {
       setRefreshTrigger(prev => prev + 1);
-    };
+    }, []);
 
-    const handleLoadingChange = (loading) => {
+    const handleLoadingChange = useCallback((loading) => {
       setIsLoading(loading);
       if (!loading) {
         setLastUpdated(new Date());
       }
-    };
+    }, []);
 
     useEffect(() => {
       if (refreshInterval === 0) return;
@@ -30,7 +30,7 @@ const Scalation = () => {
       }, refreshInterval);
 
       return () => clearInterval(interval);
-    }, [refreshInterval]);
+    }, [refreshInterval, handleRefresh]);
    
     return (
         <div className="min-h-screen bg-linear-to-tr from-[#05070d] via-[#111a2d] to-[#030508] p-4">
