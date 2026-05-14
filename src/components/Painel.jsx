@@ -108,14 +108,14 @@ async function handleEscalonar(chamado, destinatario, novoPrazo) {
 
   toast.success("Chamado escalonado com sucesso");
 
-  // atualizar tela
-  window.location.reload();
+  // atualizar tela - removido reload para usar refresh suave
+  // window.location.reload();
 }
 
 /* ─────────────────────────────────────────────
    Subcomponente: Card Individual
  ───────────────────────────────────────────── */
-const CardItem = ({ card, dadosEscalonamento, setEditOpen, setSelectedCard }) => {
+const CardItem = ({ card, dadosEscalonamento, setEditOpen, setSelectedCard, onRefresh }) => {
 
   console.log(card);
   const startISO = card.data_abertura;
@@ -269,7 +269,7 @@ useEffect(() => {
     }
 
     toast.success("Chamado finalizado com sucesso");
-    window.location.reload();
+    if (onRefresh) onRefresh();
   }
 
   // Função para formatar o prazo caso ele venha do datetime-local (YYYY-MM-DDTHH:mm)
@@ -449,6 +449,7 @@ ${notaCard ? `Observação: ${notaCard}` : ""}
     await handleEscalonar(card, escalonarTarget, novoPrazoInput);
     setIsEscalonando(false);
     setEscalonarTarget(null);
+    if (onRefresh) onRefresh();
   };
 
   useEffect(() => {
@@ -957,7 +958,7 @@ ${notaCard ? `Observação: ${notaCard}` : ""}
 /* ─────────────────────────────────────────────
    Painel principal
 ───────────────────────────────────────────── */
-const Painel = () => {
+const Painel = ({ refreshTrigger, onLoadingChange, onRefresh }) => {
   const [dados, setDados] = useState([]);
   const [dadosEscalonamento, setDadosEscalonamento] = useState([]);
   const [filtroStatus, setFiltroStatus] = useState("ativo");
@@ -968,22 +969,27 @@ const Painel = () => {
    const [selectedCard, setSelectedCard] = useState(null);
    const [viewingCard, setViewingCard] = useState(null);
 
-  const { fetchRecords } = useSupabase("chamados");
+  const { fetchRecords, loading: loadingRecords } = useSupabase("chamados");
+  const { fetchEscalonamento, loading: loadingEscalonamento } = useSupabase("destinatarios_escalonamento");
+
+  // Report loading state to parent
+  useEffect(() => {
+    if (onLoadingChange) {
+      onLoadingChange(loadingRecords || loadingEscalonamento);
+    }
+  }, [loadingRecords, loadingEscalonamento, onLoadingChange]);
+
   useEffect(() => {
     async function fetchBase() {
       const dadosBase = await fetchRecords();
-      setDados(dadosBase);
+      setDados(dadosBase || []);
     }
     fetchBase();
-  }, []);
-
-  // Abertura e hora são formatadas dentro do CardItem agora
-  const { fetchEscalonamento } = useSupabase("destinatarios_escalonamento");
+  }, [refreshTrigger, fetchRecords]);
 
   useEffect(() => {
     async function fetchBaseEscalonamento() {
       const dadosBaseEscalonamento = await fetchEscalonamento();
-      // Ordenação manual garantida por Nível e depois Nome
       const ordenado = (dadosBaseEscalonamento || []).sort((a, b) => {
         const nivelA = a.cargos?.nivel || 0;
         const nivelB = b.cargos?.nivel || 0;
@@ -993,7 +999,7 @@ const Painel = () => {
       setDadosEscalonamento(ordenado);
     }
     fetchBaseEscalonamento();
-  }, []);
+  }, [refreshTrigger, fetchEscalonamento]);
 
   return (
     <div className="fade-in w-full">
@@ -1105,6 +1111,7 @@ const Painel = () => {
                 dadosEscalonamento={dadosEscalonamento}
                 setEditOpen={setEditOpen}
                 setSelectedCard={setSelectedCard}
+                onRefresh={onRefresh}
               />
             ))}
           </div>
@@ -1175,6 +1182,7 @@ const Painel = () => {
                   dadosEscalonamento={dadosEscalonamento}
                   setEditOpen={setEditOpen}
                   setSelectedCard={setSelectedCard}
+                  onRefresh={onRefresh}
                 />
               </div>
               <div className="h-10" /> {/* Spacer inferior para garantir respiro */}
