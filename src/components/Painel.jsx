@@ -115,7 +115,7 @@ async function handleEscalonar(chamado, destinatario, novoPrazo) {
 /* ─────────────────────────────────────────────
    Subcomponente: Card Individual
  ───────────────────────────────────────────── */
-const CardItem = ({ card, dadosEscalonamento, setEditOpen, setSelectedCard, onRefresh }) => {
+const CardItem = ({ card, dadosEscalonamento, setEditOpen, setSelectedCard, onRefresh, refreshTrigger }) => {
 
   console.log(card);
   const startISO = card.data_abertura;
@@ -175,7 +175,7 @@ async function fetchHistoricoIds() {
 
 useEffect(() => {
   fetchHistoricoIds();
-}, []);
+}, [refreshTrigger, card.id]);
 
 
 
@@ -455,7 +455,7 @@ ${notaCard ? `Observação: ${notaCard}` : ""}
   useEffect(() => {
     // Busca as notas logo de início para poder mostrar a contagem no botão
     fetchNotas();
-  }, []);
+  }, [refreshTrigger, card.id]);
 
 
   async function handleSalvarNota(id, textoNota) {
@@ -1112,6 +1112,7 @@ const Painel = ({ refreshTrigger, onLoadingChange, onRefresh }) => {
                 setEditOpen={setEditOpen}
                 setSelectedCard={setSelectedCard}
                 onRefresh={onRefresh}
+                refreshTrigger={refreshTrigger}
               />
             ))}
           </div>
@@ -1183,6 +1184,7 @@ const Painel = ({ refreshTrigger, onLoadingChange, onRefresh }) => {
                   setEditOpen={setEditOpen}
                   setSelectedCard={setSelectedCard}
                   onRefresh={onRefresh}
+                  refreshTrigger={refreshTrigger}
                 />
               </div>
               <div className="h-10" /> {/* Spacer inferior para garantir respiro */}
