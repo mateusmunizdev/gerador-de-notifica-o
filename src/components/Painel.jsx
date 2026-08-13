@@ -334,48 +334,48 @@ const CardItem = ({ card, dadosEscalonamento, setEditOpen, setSelectedCard, onRe
     const prazoRaw = card.novo_prazo || card.prazo_inicial || card.prazo || "Não informado";
     const prazo = formatPrazo(prazoRaw);
     const prazoInicial = formatPrazo(card.prazo_inicial || "Não informado");
-    const notaCard = notas.length > 0 ? notas[notas.length - 1].nota : "";
+    const notaCard = notas.length > 0 ? notas.map((n, index) => `\n${index + 1}ª nota - ${new Date(n.created_at).toLocaleDateString()} ${new Date(n.created_at).toLocaleTimeString()}:\n${n.nota}`).join("") : "";
 
     let cabecalho = "";
     let linhaPrazo = `Prazo: ${prazo}`;
     const nivel = escalonamento.cargos?.nivel;
 
     if (nivel === 2) {
-      cabecalho = "🔵 +4 horas de abertura de chamado 🔵";
+      cabecalho = "🔵 Tempo de abertura: +4h 🔵";
       linhaPrazo = `Novo prazo: ${prazo}`;
     } else if (nivel === 3) {
-      cabecalho = "🟢 +6 horas de abertura de chamado 🟢";
+      cabecalho = "🟢 Tempo de abertura: +6h 🟢";
       linhaPrazo = `Novo prazo: ${prazo}`;
     } else if (nivel === 4) {
-      cabecalho = "🟡 +8 horas de abertura do chamado 🟡";
+      cabecalho = "🟡 Tempo de abertura: +8h 🟡";
       linhaPrazo = `Novo prazo: ${prazo}`;
     } else if (nivel === 5) {
-      cabecalho = "🟠 +10 horas de abertura do chamado 🟠";
+      cabecalho = "🟠 Tempo de abertura: +10h 🟠";
       linhaPrazo = `Novo prazo: ${prazo}`;
     }
     else if (nivel === 6) {
-      cabecalho = "🔴 +12 horas de abertura do chamado 🔴";
+      cabecalho = "🔴 Tempo de abertura: +12h 🔴";
       linhaPrazo = `Novo prazo: ${prazo}`;
     }
     else if (nivel === 7) {
-      cabecalho = "🟣 +24 horas de abertura do chamado 🟣";
+      cabecalho = "🟣 Tempo de abertura: +24h 🟣";
       linhaPrazo = `Novo prazo: ${prazo}`;
     }
     else {
-      cabecalho = `⚪ Escalonamento imediato ⚪`;
-      linhaPrazo = ``;
+      cabecalho = `⚪ Informativo imediato ⚪`;
     }
 
-    return `Segue chamado escalonado para acompanhamento
+    return `📋 INFORMATIVO — CHAMADO EM ANDAMENTO
 
 ${cabecalho}
 
-${titulo} (Protocolo: ${protocolo})
+Chamado: ${titulo}
+Protocolo: ${protocolo}
 Abertura do chamado: ${abertura}
-Prazo inicial: ${prazoInicial}
+Prazo inicial: ${prazoInicial ? prazoInicial : "Não informado"}
 Clientes afetados: ${afetados}
 ${linhaPrazo}
-${notaCard ? `Observação: ${notaCard}` : ""}
+${notaCard ? `Observações inseridas: ${notaCard}` : ""}
 
 `;
   };
@@ -418,7 +418,7 @@ ${notaCard ? `Observação: ${notaCard}` : ""}
         usuarios ( nome )
       `)
       .eq('chamado_id', card.id)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: true });
 
     if (error) {
       console.error("Erro ao buscar notas:", error);
