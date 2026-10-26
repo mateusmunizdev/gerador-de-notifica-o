@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LayoutTemplate, BrainCircuit, Menu, X, LogOut, Clock, Palette } from "lucide-react";
+import { LayoutTemplate, BrainCircuit, Menu, X, LogOut, Clock, Palette, Users } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { toast } from "react-toastify";
@@ -67,7 +67,7 @@ const Header = () => {
           .select("nome_saudacao")
           .eq("auth_user_id", session.user.id)
           .single();
-          
+
         if (error) {
           console.error("Erro ao buscar saudação:", error);
         } else if (data?.nome_saudacao) {
@@ -87,32 +87,31 @@ const Header = () => {
   const navLinks = [
     { name: "Gera Cards", path: "/", icon: LayoutTemplate },
     { name: "Scalation", path: "/scalation", icon: BrainCircuit },
+    { name: "Equipe", path: "/equipe", icon: Users },
   ];
 
   return (
-    <header className="sticky top-0 z-[10] bg-slate-900/80 backdrop-blur-md border-b border-white/10 shadow-lg">
+    <header className="sticky top-0 z-10 bg-slate-900/80 backdrop-blur-md border-b border-white/10 shadow-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
           {/* Logo e Relógio */}
           <div className="shrink-0 flex items-center gap-6">
             <div className="flex items-center gap-2 group cursor-pointer">
-              <div className={`p-2 bg-linear-to-tr rounded-lg group-hover:shadow-[0_0_20px_rgba(147,51,234,0.5)] transition-all duration-300 ${
-                location.pathname === "/"
-                  ? "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
-                  : "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
-              }`}>
+              <div className={`p-2 bg-linear-to-tr rounded-lg group-hover:shadow-[0_0_20px_rgba(147,51,234,0.5)] transition-all duration-300 ${location.pathname === "/"
+                ? "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
+                : "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
+                }`}>
                 <BrainCircuit className="h-6 w-6 text-white" />
               </div>
-              <h1 className={`text-2xl font-light tracking-[0.3em] uppercase bg-clip-text text-transparent bg-linear-to-r ${
-                location.pathname === "/"
-                  ? "from-emerald-500 to-teal-500"
-                  : "from-primary to-emerald-400"
-              }`}>
+              <h1 className={`text-2xl font-light tracking-[0.3em] uppercase bg-clip-text text-transparent bg-linear-to-r ${location.pathname === "/"
+                ? "from-emerald-500 to-teal-500"
+                : "from-primary to-emerald-400"
+                }`}>
                 Orion
               </h1>
             </div>
-            
+
             <div className="hidden lg:flex items-center gap-2 text-white/50 bg-black/20 px-3 py-1.5 rounded-full border border-white/5 shadow-inner">
               <Clock size={14} className="text-primary" />
               <div className="flex font-mono text-sm tabular-nums">
@@ -132,7 +131,7 @@ const Header = () => {
           <div className="hidden md:flex flex-1 justify-center items-center">
             {nomeSaudacao && (
               <span className="text-white/70 text-sm font-medium px-4 py-1.5 bg-white/5 rounded-full border border-white/5">
-                Bem-vindo(a), <strong className="text-primary">{nomeSaudacao}</strong>! Bom trabalho!
+                Bem-vindo(a), <strong className="text-primary">{nomeSaudacao}</strong>!
               </span>
             )}
           </div>
@@ -168,9 +167,8 @@ const Header = () => {
 
       {/* Mobile Navigation */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-          isMenuOpen ? "max-h-64 opacity-100" : "max-h-0 opacity-0"
-        }`}
+        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${isMenuOpen ? "max-h-64 opacity-100" : "max-h-0 opacity-0"
+          }`}
       >
         <div className="px-2 pt-2 pb-3 space-y-1 bg-slate-900/90 border-t border-white/5 mx-4 mb-4 rounded-xl backdrop-blur-xl">
           {navLinks.map((link) => (
@@ -211,7 +209,7 @@ const ThemeSwitcher = () => {
     const nextIndex = (currentIndex + 1) % colors.length;
     setCurrentIndex(nextIndex);
     document.documentElement.style.setProperty('--primary-dynamic', colors[nextIndex]);
-    
+
     // Salvar no localStorage para persistir
     localStorage.setItem('orion-theme-color', colors[nextIndex]);
   };
@@ -233,7 +231,7 @@ const ThemeSwitcher = () => {
       title="Trocar Cor do Tema"
     >
       <Palette size={14} className="text-white/50 group-hover:text-primary transition-colors" />
-      <div 
+      <div
         className="w-3.5 h-3.5 rounded-full transition-transform duration-300 group-hover:scale-110 border border-white/20"
         style={{ backgroundColor: 'var(--primary-dynamic)' }}
       />

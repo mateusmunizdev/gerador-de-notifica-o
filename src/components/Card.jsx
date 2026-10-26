@@ -36,7 +36,6 @@ const Card = () => {
   const [setor, setSetor] = useState("");
 
   const [descricaoTelegram, setDescricaoTelegram] = useState("");
-  const [npAtiva, setNpAtiva] = useState("");
   const [chamado, setChamado] = useState("");
   const [protocolo, setProtocolo] = useState("");
   const [status, setStatus] = useState("");
@@ -61,7 +60,6 @@ const Card = () => {
 
   const limparTelegram = () => {
     setDescricaoTelegram("");
-    setNpAtiva("");
     setChamado("");
     setProtocolo("");
     setStatus("");
@@ -136,7 +134,7 @@ const Card = () => {
     const newErrors = {};
 
     if (!descricaoTelegram.trim()) newErrors.descricaoTelegram = true;
-    if (!npAtiva) newErrors.npAtiva = true;
+    //if (!npAtiva) newErrors.npAtiva = true;
     if (!chamado) newErrors.chamado = true;
     if (chamado === "SIM" && !protocolo.trim()) newErrors.protocolo = true;
     if (!status) newErrors.status = true;
@@ -153,7 +151,6 @@ const Card = () => {
     if (chamado === "SIM") {
       cardTelegram = `
 DESCRIÇÃO: ${descricaoTelegram}
-N.P ATIVA: ${npAtiva}
 CHAMADO: ${chamado}
 PROTOCOLO: ${protocolo}
 STATUS: ${status}
@@ -163,11 +160,10 @@ SUPERVISOR: @
     } else {
       cardTelegram = `
 DESCRIÇÃO: ${descricaoTelegram}
-N.P ATIVA: ${npAtiva}
 CHAMADO: ${chamado}
 STATUS: ${status}
 CLIENTES AFETADOS: ${clientesAfetados}
-SUPERVISOR: @
+SUPERVISOR:
 `.trim();
     }
 
@@ -228,7 +224,7 @@ SUPERVISOR: @
     toast.success("O card foi limpo com sucesso!");
   };
 
- 
+
 
   const errorClass = "bg-red-500/10 border-red-500/50 hover:border-red-500 focus:border-red-500 transition-all";
   const normalClass = "bg-black/40 border-primary/20 hover:border-primary/40 focus:border-primary text-white transition-all";
@@ -246,14 +242,13 @@ SUPERVISOR: @
           <div className="inline-flex bg-white/10 backdrop-blur-lg rounded-xl p-1 border border-white/20">
             <button
               onClick={() => {
-                  setTypeCard("desk");
-                  setErrors({});
+                setTypeCard("desk");
+                setErrors({});
               }}
-              className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300  flex items-center gap-2 ${
-                typeCard === "desk"
-                  ? "bg-primary text-white shadow-lg"
-                  : "text-white/70 hover:text-white"
-              }`}
+              className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300  flex items-center gap-2 ${typeCard === "desk"
+                ? "bg-primary text-white shadow-lg"
+                : "text-white/70 hover:text-white"
+                }`}
             >
               <ScreenShare size={20} /> <span>DESK</span>
             </button>
@@ -262,14 +257,13 @@ SUPERVISOR: @
                 setTypeCard("telegram");
                 setErrors({});
               }}
-              className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300 flex items-center gap-2 ${
-                typeCard === "telegram"
-                  ? "bg-primary text-white shadow-lg"
-                  : "text-white/70 hover:text-white"
-              }`}
+              className={`px-6 py-2 rounded-lg font-semibold transition-all duration-300 flex items-center gap-2 ${typeCard === "telegram"
+                ? "bg-primary text-white shadow-lg"
+                : "text-white/70 hover:text-white"
+                }`}
             >
               <MessageSquareMore size={20} />
-              <span>TELEGRAM</span>
+              <span>BITRIX</span>
             </button>
           </div>
         </div>
@@ -295,8 +289,8 @@ SUPERVISOR: @
                       <input
                         value={cidade}
                         onChange={(e) => {
-                            setCidade(e.target.value);
-                            clearError("cidade");
+                          setCidade(e.target.value);
+                          clearError("cidade");
                         }}
                         type="text"
                         placeholder="Digite o nome da cidade..."
@@ -339,8 +333,8 @@ SUPERVISOR: @
                         <input
                           value={setor}
                           onChange={(e) => {
-                              setSetor(e.target.value);
-                              clearError("setor");
+                            setSetor(e.target.value);
+                            clearError("setor");
                           }}
                           type="text"
                           placeholder="Exemplo: A ..."
@@ -358,8 +352,8 @@ SUPERVISOR: @
                           <select
                             value={redeAfetada}
                             onChange={(e) => {
-                                setRedeAfetada(e.target.value);
-                                clearError("redeAfetada");
+                              setRedeAfetada(e.target.value);
+                              clearError("redeAfetada");
                             }}
                             className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.redeAfetada ? errorClass : normalClass}`}
                           >
@@ -380,8 +374,8 @@ SUPERVISOR: @
                           <select
                             value={redeAfetada}
                             onChange={(e) => {
-                                setRedeAfetada(e.target.value);
-                                clearError("redeAfetada");
+                              setRedeAfetada(e.target.value);
+                              clearError("redeAfetada");
                             }}
                             className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.redeAfetada ? errorClass : normalClass}`}
                           >
@@ -414,8 +408,8 @@ SUPERVISOR: @
                         <input
                           value={descricaoRede}
                           onChange={(e) => {
-                              setDescricaoRede(e.target.value);
-                              clearError("descricaoRede");
+                            setDescricaoRede(e.target.value);
+                            clearError("descricaoRede");
                           }}
                           type="text"
                           placeholder="Exemplo: VJT AA.1.1.1 ... Online-5Ghz ...."
@@ -433,8 +427,8 @@ SUPERVISOR: @
                       <input
                         value={localizacao}
                         onChange={(e) => {
-                            setLocalizacao(e.target.value);
-                            clearError("localizacao");
+                          setLocalizacao(e.target.value);
+                          clearError("localizacao");
                         }}
                         type="text"
                         placeholder="Digite a localização do incidente"
@@ -450,8 +444,8 @@ SUPERVISOR: @
                       <select
                         value={ocorrencia}
                         onChange={(e) => {
-                            setOcorrencia(e.target.value);
-                            clearError("ocorrencia");
+                          setOcorrencia(e.target.value);
+                          clearError("ocorrencia");
                         }}
                         className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.ocorrencia ? errorClass : normalClass}`}
                       >
@@ -482,13 +476,13 @@ SUPERVISOR: @
                         <option value="INDISPONIVEL" className="bg-slate-800">
                           Indisponível
                         </option>
-                         <option value="PORTA OFF" className="bg-slate-800">
+                        <option value="PORTA OFF" className="bg-slate-800">
                           Porta off
                         </option>
-                         <option value="REALOCAR CTO" className="bg-slate-800">
+                        <option value="REALOCAR CTO" className="bg-slate-800">
                           Realocar CTO
                         </option>
-                         <option value="REFLETÂNCIA" className="bg-slate-800">
+                        <option value="REFLETÂNCIA" className="bg-slate-800">
                           Refletância
                         </option>
 
@@ -503,7 +497,7 @@ SUPERVISOR: @
                       <input
                         value={qtdAfetados}
                         onChange={(e) => {
-                            setQtdAfetados(e.target.value);
+                          setQtdAfetados(e.target.value);
                         }}
                         onWheel={(e) => e.target.blur()}
                         type="number"
@@ -538,7 +532,7 @@ SUPERVISOR: @
               ) : (
                 <div className="space-y-4">
                   <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                    Card para TELEGRAM
+                    Card para Bitrix
                   </h2>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -551,8 +545,8 @@ SUPERVISOR: @
                       <input
                         value={descricaoTelegram}
                         onChange={(e) => {
-                            setDescricaoTelegram(e.target.value);
-                            clearError("descricaoTelegram");
+                          setDescricaoTelegram(e.target.value);
+                          clearError("descricaoTelegram");
                         }}
                         type="text"
                         placeholder="Descrição"
@@ -560,8 +554,7 @@ SUPERVISOR: @
                       />
                     </label>
 
-                    {/* Status N.P */}
-                    <label className="block group">
+                    {/* Status N.P<label className="block group">
                       <span className="text-white font-semibold mb-1 flex items-center text-sm gap-2">
                         <BellRing size={18} /> <span>Status N.P</span>
                       </span>
@@ -583,7 +576,8 @@ SUPERVISOR: @
                           Não ativa
                         </option>
                       </select>
-                    </label>
+                    </label> */}
+
 
                     {/* Status Chamado */}
                     <label className="block group">
@@ -594,8 +588,8 @@ SUPERVISOR: @
                       <select
                         value={chamado}
                         onChange={(e) => {
-                            setChamado(e.target.value);
-                            clearError("chamado");
+                          setChamado(e.target.value);
+                          clearError("chamado");
                         }}
                         className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.chamado ? errorClass : normalClass}`}
                       >
@@ -611,28 +605,9 @@ SUPERVISOR: @
                       </select>
                     </label>
 
-                    {/* Protocolo */}
-                    {chamado === "SIM" && (
-                      <label className="block group md:col-span-2">
-                        <span className="text-white font-semibold mb-1 flex items-center gap-2 text-sm">
-                          <Tag size={18} />
-                          <span>Protocolo</span>
-                        </span>
-                        <input
-                          value={protocolo}
-                          onChange={(e) => {
-                              setProtocolo(e.target.value);
-                              clearError("protocolo");
-                          }}
-                          type="text"
-                          placeholder="Digite o protocolo do chamado"
-                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.protocolo ? errorClass : normalClass}`}
-                        />
-                      </label>
-                    )}
 
                     {/* Status */}
-                    <label className="block group md:col-span-2">
+                    <label className="block group">
                       <span className="text-white font-semibold mb-1 flex items-center gap-2 text-sm">
                         <ChartBarDecreasing size={18} />
                         <span> Status</span>
@@ -640,8 +615,8 @@ SUPERVISOR: @
                       <select
                         value={status}
                         onChange={(e) => {
-                            setStatus(e.target.value);
-                            clearError("status");
+                          setStatus(e.target.value);
+                          clearError("status");
                         }}
                         className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.status ? errorClass : normalClass}`}
                       >
@@ -669,6 +644,28 @@ SUPERVISOR: @
                       </select>
                     </label>
 
+                    {/* Protocolo */}
+                    {chamado === "SIM" && (
+                      <label className="block group md:col-span-2">
+                        <span className="text-white font-semibold mb-1 flex items-center gap-2 text-sm">
+                          <Tag size={18} />
+                          <span>Protocolo</span>
+                        </span>
+                        <input
+                          value={protocolo}
+                          onChange={(e) => {
+                            setProtocolo(e.target.value);
+                            clearError("protocolo");
+                          }}
+                          type="text"
+                          placeholder="Digite o protocolo do chamado"
+                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.protocolo ? errorClass : normalClass}`}
+                        />
+                      </label>
+                    )}
+
+
+
                     <label className="block group md:col-span-2">
                       <span className="text-white font-semibold mb-1 flex items-center gap-2 text-sm">
                         <User size={18} />
@@ -677,11 +674,11 @@ SUPERVISOR: @
                       <input
                         value={clientesAfetados}
                         onChange={(e) => {
-                            setClientesAfetados(e.target.value);
-                            clearError("clientesAfetados");
+                          setClientesAfetados(e.target.value);
+                          clearError("clientesAfetados");
                         }}
                         type="number"
-                         onWheel={(e) => e.target.blur()}
+                        onWheel={(e) => e.target.blur()}
                         placeholder="Digite a quantidade de afetados"
                         className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.clientesAfetados ? errorClass : normalClass}`}
                       />
@@ -691,9 +688,9 @@ SUPERVISOR: @
                   {/* Botão Enviar */}
                   <button
                     onClick={handleSubmitTelegram}
-                   className="w-full uppercase bg-primary hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                    className="w-full uppercase bg-primary hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
                   >
-                    Gerar Card Telegram
+                    Gerar Card Bitrix
                   </button>
                 </div>
               )}
@@ -711,52 +708,52 @@ SUPERVISOR: @
                   Vazio
                 </p>
               ) : (
-               <><div className=" whitespace-pre-line text-xs bg-black/40 border border-white/5 p-3 rounded-lg hover:bg-black/50 transition-all duration-300 cursor-pointer text-wrap">
+                <><div className=" whitespace-pre-line text-xs bg-black/40 border border-white/5 p-3 rounded-lg hover:bg-black/50 transition-all duration-300 cursor-pointer text-wrap">
                   {cardDesk}
-                  
+
                 </div> <div className="mt-2 flex items-center gap-2" >                    <button
-                    onClick={copiarCardDesk}
-                    className="w-full bg-primary uppercase hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
-                  >
-                    Copiar
-                  </button>
-                  <button
-                    onClick={limparCardDesk}
-                    className="w-full bg-white/5 hover:bg-white/10 uppercase text-white/60 hover:text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 transform active:scale-95 mt-3 text-sm border border-white/5"
-                  >
-                    Limpar
-                  </button>
+                  onClick={copiarCardDesk}
+                  className="w-full bg-primary uppercase hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                >
+                  Copiar
+                </button>
+                    <button
+                      onClick={limparCardDesk}
+                      className="w-full bg-white/5 hover:bg-white/10 uppercase text-white/60 hover:text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 transform active:scale-95 mt-3 text-sm border border-white/5"
+                    >
+                      Limpar
+                    </button>
                   </div></>
               )}
 
               <h3 className="text-lg font-bold text-white mb-1 mt-3 flex items-center gap-2">
-              Preview card Telegram
-            </h3>
-            <div className="text-white/80 leading-relaxed text-sm">   {cardTelegram === "" ? (
+                Preview card Bitrix
+              </h3>
+              <div className="text-white/80 leading-relaxed text-sm">   {cardTelegram === "" ? (
                 <p className="mb-3 bg-black/40 border border-white/5 p-8 text-center rounded-lg text-white/20 italic select-none">
                   Vazio
                 </p>
               ) : (
                 <><div className=" whitespace-pre-line text-xs bg-black/40 border border-white/5 p-3 rounded-lg hover:bg-black/50 transition-all duration-300 cursor-pointer text-wrap">
                   {cardTelegram}
-                  
+
                 </div> <div className="mt-2 flex items-center gap-2" >  <button
-                    onClick={copiarCardTelegram}
-                    className="w-full bg-primary uppercase hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
-                  >
-                    Copiar
-                  </button>
-                  <button
-                    onClick={limparCardTelegram}
-                    className="w-full bg-white/5 hover:bg-white/10 uppercase text-white/60 hover:text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 transform active:scale-95 mt-3 text-sm border border-white/5"
-                  >
-                    Limpar
-                  </button>
+                  onClick={copiarCardTelegram}
+                  className="w-full bg-primary uppercase hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform active:scale-95 mt-3 text-sm"
+                >
+                  Copiar
+                </button>
+                    <button
+                      onClick={limparCardTelegram}
+                      className="w-full bg-white/5 hover:bg-white/10 uppercase text-white/60 hover:text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 transform active:scale-95 mt-3 text-sm border border-white/5"
+                    >
+                      Limpar
+                    </button>
                   </div></>
-                
+
               )}</div>
-           
-             
+
+
             </div>
           </div>
         </div>
