@@ -1,0 +1,255 @@
+import { useState } from "react";
+import {
+  Clock,
+  Calendar,
+  AlertTriangle,
+  Copy,
+  History,
+  CheckCircle2,
+  FileText,
+  Check,
+  Timer,
+  ChevronDown,
+  ChevronUp,
+  Users,
+} from "lucide-react";
+import { toast } from "react-toastify";
+import {
+  calcularStatusPrazo,
+  formatarDataHora,
+  formatarTextoNotificacaoParaCopia,
+} from "../../utils/notificacoesUtils";
+
+export default function ListaNotificacoes({
+  notificacoes = [],
+  dataReferencia = new Date(),
+  onAtualizarPrevisao,
+  onVerHistorico,
+  onEncerrar,
+}) {
+  const [copiadoId, setCopiadoId] = useState(null);
+  const [expandidoId, setExpandidoId] = useState(null);
+
+  const handleCopiar = (notificacao) => {
+    const texto = formatarTextoNotificacaoParaCopia(notificacao);
+    navigator.clipboard.writeText(texto);
+    setCopiadoId(notificacao.id);
+    toast.info(`N.P. #${notificacao.numero} copiada para a área de transferência!`);
+    setTimeout(() => setCopiadoId(null), 2000);
+  };
+
+  const toggleExpand = (id) => {
+    setExpandidoId((prev) => (prev === id ? null : id));
+  };
+
+  return (
+    <div className="w-full bg-[#0b101b]/90 border border-white/10 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-md">
+      {/* Tabela para Desktop e Tablets Médios/Grandes */}
+      <div className="overflow-x-auto custom-scrollbar">
+        <table className="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr className="border-b border-white/10 bg-white/[0.03] text-white/50 uppercase tracking-wider text-[11px] font-semibold">
+              <th className="py-3.5 px-4">N.P. #</th>
+              <th className="py-3.5 px-4">Status / Prazo</th>
+              <th className="py-3.5 px-4">Motivo</th>
+              <th className="py-3.5 px-4 text-center">Afetados</th>
+              <th className="py-3.5 px-4">Início</th>
+              <th className="py-3.5 px-4">Previsão Normalização</th>
+              <th className="py-3.5 px-4 min-w-[200px]">Descrição / Impacto</th>
+              <th className="py-3.5 px-4 text-right pr-6">Ações</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/5">
+            {notificacoes.map((notif) => {
+              const statusPrazo = calcularStatusPrazo(notif, dataReferencia);
+              const isEncerrada = notif.status === "encerrada";
+              const isExpandido = expandidoId === notif.id;
+              const clientes = Number(notif.clientes_afetados) || 0;
+
+              // Cor da tag de clientes afetados (padrão NOC)
+              const corClientes =
+                clientes === 0
+                  ? "text-slate-400 bg-white/5 border-white/10"
+                  : clientes <= 50
+                  ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                  : clientes <= 300
+                  ? "text-amber-400 bg-amber-500/10 border-amber-500/20"
+                  : "text-red-400 bg-red-500/10 border-red-500/20";
+
+              return (
+                <tr
+                  key={notif.id}
+                  className={`group transition-colors duration-150 relative hover:bg-white/[0.04] ${
+                    statusPrazo.isExpirada ? "bg-red-500/[0.02]" : ""
+                  }`}
+                >
+                  {/* Coluna 1: Número da N.P. */}
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={`w-1.5 h-8 rounded-full ${
+                          statusPrazo.isExpirada
+                            ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"
+                            : isEncerrada
+                            ? "bg-slate-600"
+                            : "bg-primary shadow-[0_0_8px_rgba(0,206,209,0.5)]"
+                        }`}
+                      />
+                      <span className="font-mono font-bold text-sm text-primary group-hover:underline">
+                        #{notif.numero || "—"}
+                      </span>
+                    </div>
+                  </td>
+
+                  {/* Coluna 2: Status / Prazo */}
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${statusPrazo.bgBadge}`}
+                    >
+                      {statusPrazo.isExpirada ? (
+                        <AlertTriangle size={12} className="animate-pulse" />
+                      ) : isEncerrada ? (
+                        <CheckCircle2 size={12} />
+                      ) : (
+                        <Timer size={12} />
+                      )}
+                      <span>{statusPrazo.label}</span>
+                      <span className="opacity-80 font-mono text-[10px]">
+                        ({statusPrazo.tempoTexto})
+                      </span>
+                    </span>
+                  </td>
+
+                  {/* Coluna 3: Motivo */}
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span className="font-medium text-white/90">
+                      {notif.motivos_parada?.nome || notif.motivo || "Não informado"}
+                    </span>
+                  </td>
+
+                  {/* Coluna 4: Clientes Afetados */}
+                  <td className="py-3.5 px-4 whitespace-nowrap text-center">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono font-semibold text-[11px] border ${corClientes}`}
+                      title={`${clientes} cliente(s) impactado(s)`}
+                    >
+                      <Users size={11} />
+                      {clientes.toLocaleString("pt-BR")}
+                    </span>
+                  </td>
+
+                  {/* Coluna 5: Início */}
+                  <td className="py-3.5 px-4 whitespace-nowrap text-white/70">
+                    <div className="flex items-center gap-1.5">
+                      <Calendar size={12} className="text-white/40 shrink-0" />
+                      <span>{formatarDataHora(notif.data_hora_parada)}</span>
+                    </div>
+                  </td>
+
+                  {/* Coluna 6: Previsão Normalização */}
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <div className="flex items-center gap-1.5">
+                      <Clock size={12} className={statusPrazo.isExpirada ? "text-red-400 shrink-0" : "text-primary shrink-0"} />
+                      <span
+                        className={`font-mono font-semibold ${
+                          statusPrazo.isExpirada ? "text-red-400 font-bold" : "text-primary"
+                        }`}
+                      >
+                        {formatarDataHora(notif.previsao_normalizacao)}
+                      </span>
+                    </div>
+                    {isEncerrada && notif.encerrada_em && (
+                      <div className="text-[10px] text-emerald-400 mt-0.5">
+                        Fim: {formatarDataHora(notif.encerrada_em)}
+                      </div>
+                    )}
+                  </td>
+
+                  {/* Coluna 7: Descrição / Impacto */}
+                  <td className="py-3.5 px-4 text-white/75 max-w-xs">
+                    <div className="relative">
+                      <p
+                        className={`leading-relaxed text-[12px] ${
+                          !isExpandido ? "line-clamp-2" : "whitespace-pre-wrap"
+                        }`}
+                      >
+                        {notif.descricao}
+                      </p>
+                      {notif.descricao && notif.descricao.length > 80 && (
+                        <button
+                          onClick={() => toggleExpand(notif.id)}
+                          className="text-[10px] text-primary hover:underline inline-flex items-center gap-0.5 mt-0.5 cursor-pointer font-medium"
+                        >
+                          {isExpandido ? (
+                            <>
+                              Menos <ChevronUp size={11} />
+                            </>
+                          ) : (
+                            <>
+                              Mais <ChevronDown size={11} />
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </td>
+
+                  {/* Coluna 8: Ações */}
+                  <td className="py-3.5 px-4 whitespace-nowrap text-right pr-6">
+                    <div className="inline-flex items-center gap-1.5 justify-end">
+                      {/* 1. Botão Copiar */}
+                      <button
+                        onClick={() => handleCopiar(notif)}
+                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10 transition-colors cursor-pointer"
+                        title="Copiar N.P. formatada para WhatsApp"
+                      >
+                        {copiadoId === notif.id ? (
+                          <Check size={14} className="text-emerald-400" />
+                        ) : (
+                          <Copy size={14} />
+                        )}
+                      </button>
+
+                      {/* 2. Botão Histórico */}
+                      <button
+                        onClick={() => onVerHistorico(notif)}
+                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10 transition-colors cursor-pointer"
+                        title="Ver histórico de previsões"
+                      >
+                        <History size={14} className="text-primary" />
+                      </button>
+
+                      {!isEncerrada && (
+                        <>
+                          {/* 3. Prorrogar Previsão */}
+                          <button
+                            onClick={() => onAtualizarPrevisao(notif)}
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 font-semibold transition-all cursor-pointer text-[11px]"
+                            title="Prorrogar ou alterar previsão de normalização"
+                          >
+                            <Clock size={12} />
+                            <span>Prorrogar</span>
+                          </button>
+
+                          {/* 4. Encerrar Parada */}
+                          <button
+                            onClick={() => onEncerrar(notif)}
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-white border border-emerald-500/30 font-semibold transition-all cursor-pointer text-[11px]"
+                            title="Encerrar notificação e confirmar normalização"
+                          >
+                            <CheckCircle2 size={12} />
+                            <span>Encerrar</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

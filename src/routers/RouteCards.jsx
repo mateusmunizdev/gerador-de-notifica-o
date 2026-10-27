@@ -7,6 +7,7 @@ import Login from "../pages/Login";
 import ResetPassword from "../pages/Login/ResetPassword";
 import ProtectedRoute from "../components/ProtectedRoute";
 import EquipeOst from "../pages/EquipeOst/index.jsx";
+import NotificacoesParada from "../pages/NotificacoesParada/index.jsx";
 
 const RouteCards = () => {
   return (
@@ -27,6 +28,7 @@ const RouteCards = () => {
         >
           <Route index element={<CardDesk />} />
           <Route path="/scalation" element={<Scalation />} />
+          <Route path="/notificacoes" element={<NotificacoesParada />} />
           <Route path="/equipe" element={<EquipeOst />} />
         </Route>
 

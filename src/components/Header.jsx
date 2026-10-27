@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LayoutTemplate, BrainCircuit, Menu, X, LogOut, Clock, Palette, Users } from "lucide-react";
+import { LayoutTemplate, BrainCircuit, Menu, X, LogOut, Clock, Palette, Users, Radio } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { toast } from "react-toastify";
@@ -87,6 +87,7 @@ const Header = () => {
   const navLinks = [
     { name: "Gera Cards", path: "/", icon: LayoutTemplate },
     { name: "Scalation", path: "/scalation", icon: BrainCircuit },
+    { name: "Paradas (N.P.)", path: "/notificacoes", icon: Radio },
     { name: "Equipe", path: "/equipe", icon: Users },
   ];
 
