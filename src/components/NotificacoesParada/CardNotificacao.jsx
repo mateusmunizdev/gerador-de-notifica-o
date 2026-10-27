@@ -12,6 +12,7 @@ import {
   ChevronDown,
   ChevronUp,
   Users,
+  Edit,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import {
@@ -23,6 +24,7 @@ import {
 export default function CardNotificacao({
   notificacao,
   dataReferencia = new Date(),
+  onEditar,
   onAtualizarPrevisao,
   onVerHistorico,
   onEncerrar,
@@ -170,6 +172,16 @@ export default function CardNotificacao({
 
         {/* Ações da Direita */}
         <div className="flex items-center gap-2 flex-wrap">
+          {/* Botão de Editar */}
+          <button
+            onClick={() => onEditar(notificacao)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-primary text-xs font-medium border border-white/10 transition-colors cursor-pointer"
+            title="Editar informações da N.P."
+          >
+            <Edit size={14} />
+            <span>Editar</span>
+          </button>
+
           {/* Botão de Histórico */}
           <button
             onClick={() => onVerHistorico(notificacao)}

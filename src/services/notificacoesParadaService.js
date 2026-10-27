@@ -152,6 +152,45 @@ export async function criarNotificacao({
 }
 
 /**
+ * Edita dados cadastrais da notificação (descrição, motivo, clientes afetados, data de início)
+ */
+export async function editarNotificacao({
+  id,
+  descricao,
+  motivo_id,
+  clientes_afetados,
+  data_hora_parada,
+}) {
+  const updateData = {
+    descricao: descricao.trim(),
+    motivo_id: motivo_id || null,
+    clientes_afetados: Number(clientes_afetados) || 0,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (data_hora_parada) {
+    updateData.data_hora_parada = data_hora_parada;
+  }
+
+  const { data, error } = await supabase
+    .from("notificacoes_parada")
+    .update(updateData)
+    .eq("id", id)
+    .select(`
+      *,
+      motivos_parada (id, nome)
+    `)
+    .single();
+
+  if (error) {
+    console.error("Erro ao editar notificação:", error);
+    throw error;
+  }
+
+  return data;
+}
+
+/**
  * Atualiza a previsão vigente e salva o registro no histórico de previsões.
  * Utiliza preferencialmente a função RPC atômica do banco, com fallback client-side seguro.
  */

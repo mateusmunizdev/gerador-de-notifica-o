@@ -26,6 +26,7 @@ import StatsCards from "../../components/NotificacoesParada/StatsCards";
 import CardNotificacao from "../../components/NotificacoesParada/CardNotificacao";
 import ListaNotificacoes from "../../components/NotificacoesParada/ListaNotificacoes";
 import NovaNotificacaoModal from "../../components/NotificacoesParada/NovaNotificacaoModal";
+import EditarNotificacaoModal from "../../components/NotificacoesParada/EditarNotificacaoModal";
 import AtualizarPrevisaoModal from "../../components/NotificacoesParada/AtualizarPrevisaoModal";
 import HistoricoPrevisoesModal from "../../components/NotificacoesParada/HistoricoPrevisoesModal";
 import EncerrarModal from "../../components/NotificacoesParada/EncerrarModal";
@@ -57,6 +58,7 @@ export default function NotificacoesParada() {
 
   // Estados dos Modais
   const [isNovoModalOpen, setIsNovoModalOpen] = useState(false);
+  const [modalEditarTarget, setModalEditarTarget] = useState(null);
   const [modalProrrogarTarget, setModalProrrogarTarget] = useState(null);
   const [modalHistoricoTarget, setModalHistoricoTarget] = useState(null);
   const [modalEncerrarTarget, setModalEncerrarTarget] = useState(null);
@@ -422,6 +424,7 @@ export default function NotificacoesParada() {
         <ListaNotificacoes
           notificacoes={listaFiltrada}
           dataReferencia={dataReferencia}
+          onEditar={(item) => setModalEditarTarget(item)}
           onAtualizarPrevisao={(item) => setModalProrrogarTarget(item)}
           onVerHistorico={(item) => setModalHistoricoTarget(item)}
           onEncerrar={(item) => setModalEncerrarTarget(item)}
@@ -433,6 +436,7 @@ export default function NotificacoesParada() {
               key={notificacao.id}
               notificacao={notificacao}
               dataReferencia={dataReferencia}
+              onEditar={(item) => setModalEditarTarget(item)}
               onAtualizarPrevisao={(item) => setModalProrrogarTarget(item)}
               onVerHistorico={(item) => setModalHistoricoTarget(item)}
               onEncerrar={(item) => setModalEncerrarTarget(item)}
@@ -451,7 +455,16 @@ export default function NotificacoesParada() {
         onSuccess={() => carregarDados(false)}
       />
 
-      {/* 2. Prorrogar Previsão */}
+      {/* 2. Editar Notificação */}
+      <EditarNotificacaoModal
+        isOpen={!!modalEditarTarget}
+        onClose={() => setModalEditarTarget(null)}
+        notificacao={modalEditarTarget}
+        motivos={motivos}
+        onSuccess={() => carregarDados(false)}
+      />
+
+      {/* 3. Prorrogar Previsão */}
       <AtualizarPrevisaoModal
         isOpen={!!modalProrrogarTarget}
         onClose={() => setModalProrrogarTarget(null)}
