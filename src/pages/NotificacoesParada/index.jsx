@@ -180,19 +180,19 @@ export default function NotificacoesParada() {
   }, [abaAtiva, ativas, encerradas, busca, filtroMotivo, filtroStatusAtivas, dataReferencia]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-tr from-[#05070d] via-[#0b101b] to-[#04060a] p-4 sm:p-6 text-white">
+    <div className="min-h-screen bg-gradient-to-tr from-[#05070d] via-[#0b101b] to-[#04060a] p-4 sm:p-6 xl:p-8 2xl:p-12 text-white">
       {/* Top Header */}
       <div className="fade-in w-full flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b border-white/10 pb-5 gap-4">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-primary/20 text-primary border border-primary/30 shadow-[0_0_15px_rgba(0,206,209,0.2)]">
-              <Radio size={26} className="animate-pulse" />
+          <div className="flex items-center gap-3 xl:gap-5">
+            <div className="p-2.5 xl:p-3.5 rounded-xl bg-primary/20 text-primary border border-primary/30 shadow-[0_0_15px_rgba(0,206,209,0.2)]">
+              <Radio size={26} className="animate-pulse xl:w-8 xl:h-8" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2">
+              <h1 className="text-2xl sm:text-3xl xl:text-4xl 2xl:text-5xl font-extrabold tracking-tight text-white flex items-center gap-2">
                 Notificações de Parada <span className="text-primary font-mono">(N.P.)</span>
               </h1>
-              <p className="text-xs sm:text-sm text-white/50">
+              <p className="text-xs sm:text-sm xl:text-base text-white/50">
                 Acompanhamento e gestão de interrupções de serviços do provedor
               </p>
             </div>
@@ -200,15 +200,15 @@ export default function NotificacoesParada() {
         </div>
 
         {/* Controles da Direita */}
-        <div className="flex items-center gap-2.5 w-full md:w-auto flex-wrap">
+        <div className="flex items-center gap-2.5 w-full md:w-auto xl:gap-4 flex-wrap">
           {/* Seletor de Intervalo de Refresh */}
-          <div className="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs">
-            <Clock size={14} className="text-primary" />
+          <div className="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-xl px-3 py-2 xl:px-4 xl:py-2.5 text-xs xl:text-sm">
+            <Clock size={14} className="text-primary xl:w-4 xl:h-4" />
             <span className="text-white/40 hidden sm:inline">Sync:</span>
             <select
               value={refreshInterval}
               onChange={(e) => setRefreshInterval(Number(e.target.value))}
-              className="bg-transparent text-white text-xs focus:outline-none cursor-pointer pr-1"
+              className="bg-transparent text-white text-xs xl:text-sm focus:outline-none cursor-pointer pr-1"
               title="Intervalo de sincronização automática com o Supabase"
             >
               <option value={0} className="bg-[#0b101b]">Manual</option>
@@ -223,7 +223,7 @@ export default function NotificacoesParada() {
           <button
             onClick={() => carregarDados(false)}
             disabled={isRefreshing}
-            className="flex items-center justify-center p-2.5 bg-white/5 hover:bg-white/10 text-white rounded-xl border border-white/10 transition-all cursor-pointer group disabled:opacity-50"
+            className="flex items-center justify-center p-2.5 xl:p-3 bg-white/5 hover:bg-white/10 text-white rounded-xl border border-white/10 transition-all cursor-pointer group disabled:opacity-50"
             title={`Sincronizar agora (Última: ${lastUpdated.toLocaleTimeString()})`}
           >
             <RefreshCcw
@@ -239,7 +239,7 @@ export default function NotificacoesParada() {
           {/* Botão Nova Notificação */}
           <button
             onClick={() => setIsNovoModalOpen(true)}
-            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/80 text-white px-4 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-primary/25 cursor-pointer hover:shadow-primary/40 active:scale-95"
+            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/80 text-white px-4 xl:px-6 py-2.5 xl:py-3 rounded-xl font-bold text-sm xl:text-base transition-all shadow-lg shadow-primary/25 cursor-pointer hover:shadow-primary/40 active:scale-95"
           >
             <Plus size={18} strokeWidth={2.5} />
             <span>Nova Parada (N.P.)</span>
@@ -263,12 +263,12 @@ export default function NotificacoesParada() {
       />
 
       {/* Barra de Abas e Filtros */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-6 bg-[#0b101b]/60 p-2.5 rounded-2xl border border-white/10">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-6 bg-[#0b101b]/60 p-2.5 xl:p-3.5 rounded-2xl border border-white/10">
         {/* Abas */}
         <div className="flex items-center gap-2 p-1 bg-black/40 rounded-xl border border-white/5">
           <button
             onClick={() => setAbaAtiva("ativas")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 xl:px-5 py-2 xl:py-2.5 rounded-lg text-xs sm:text-sm xl:text-base font-semibold transition-all cursor-pointer ${
               abaAtiva === "ativas"
                 ? "bg-primary text-white shadow-md shadow-primary/20"
                 : "text-white/60 hover:text-white hover:bg-white/5"
@@ -277,7 +277,7 @@ export default function NotificacoesParada() {
             <Radio size={15} />
             <span>Paradas Ativas</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[11px] font-mono ${
+              className={`px-1.5 py-0.2 rounded-full text-[11px] xl:text-xs font-mono ${
                 abaAtiva === "ativas"
                   ? "bg-black/30 text-white"
                   : "bg-white/10 text-white/70"
@@ -289,7 +289,7 @@ export default function NotificacoesParada() {
 
           <button
             onClick={() => setAbaAtiva("encerradas")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 xl:px-5 py-2 xl:py-2.5 rounded-lg text-xs sm:text-sm xl:text-base font-semibold transition-all cursor-pointer ${
               abaAtiva === "encerradas"
                 ? "bg-slate-700 text-white shadow-md"
                 : "text-white/60 hover:text-white hover:bg-white/5"
@@ -298,7 +298,7 @@ export default function NotificacoesParada() {
             <CheckCircle2 size={15} />
             <span>Encerradas</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[11px] font-mono ${
+              className={`px-1.5 py-0.2 rounded-full text-[11px] xl:text-xs font-mono ${
                 abaAtiva === "encerradas"
                   ? "bg-black/30 text-white"
                   : "bg-white/10 text-white/70"
@@ -310,7 +310,7 @@ export default function NotificacoesParada() {
         </div>
 
         {/* Barra de Pesquisa e Filtros */}
-        <div className="flex items-center gap-2 flex-1 md:max-w-md">
+        <div className="flex items-center gap-2 flex-1 md:max-w-lg xl:max-w-2xl">
           {/* Input de Busca */}
           <div className="relative flex-1">
             <Search
@@ -322,7 +322,7 @@ export default function NotificacoesParada() {
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar por N.P., motivo ou local..."
-              className="w-full bg-black/40 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary transition-colors"
+              className="w-full bg-black/40 border border-white/10 rounded-xl pl-9 pr-3 py-2 xl:py-2.5 text-xs sm:text-sm xl:text-base text-white placeholder:text-white/30 focus:outline-none focus:border-primary transition-colors"
             />
             {busca && (
               <button
@@ -339,7 +339,7 @@ export default function NotificacoesParada() {
             <select
               value={filtroMotivo}
               onChange={(e) => setFiltroMotivo(e.target.value)}
-              className="bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white/80 focus:outline-none focus:border-primary cursor-pointer max-w-[140px] truncate"
+              className="bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 xl:py-2.5 text-xs xl:text-sm text-white/80 focus:outline-none focus:border-primary cursor-pointer max-w-[140px] xl:max-w-[200px] truncate"
               title="Filtrar por motivo específico"
             >
               <option value="" className="bg-[#0b101b]">Todos os Motivos</option>
@@ -355,7 +355,7 @@ export default function NotificacoesParada() {
           <div className="hidden sm:flex items-center p-1 bg-black/40 border border-white/10 rounded-xl">
             <button
               onClick={() => setModoVisualizacao("lista")}
-              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+              className={`p-1.5 xl:p-2 rounded-lg transition-colors cursor-pointer ${
                 modoVisualizacao === "lista"
                   ? "bg-primary text-white"
                   : "text-white/40 hover:text-white"
@@ -366,7 +366,7 @@ export default function NotificacoesParada() {
             </button>
             <button
               onClick={() => setModoVisualizacao("cards")}
-              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+              className={`p-1.5 xl:p-2 rounded-lg transition-colors cursor-pointer ${
                 modoVisualizacao === "cards"
                   ? "bg-primary text-white"
                   : "text-white/40 hover:text-white"
@@ -430,7 +430,7 @@ export default function NotificacoesParada() {
           onEncerrar={(item) => setModalEncerrarTarget(item)}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 xl:gap-6">
           {listaFiltrada.map((notificacao) => (
             <CardNotificacao
               key={notificacao.id}

@@ -93,19 +93,19 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-10 bg-slate-900/80 backdrop-blur-md border-b border-white/10 shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
+        <div className="flex items-center justify-between h-16 xl:h-20">
 
           {/* Logo e Relógio */}
           <div className="shrink-0 flex items-center gap-6">
             <div className="flex items-center gap-2 group cursor-pointer">
-              <div className={`p-2 bg-linear-to-tr rounded-lg group-hover:shadow-[0_0_20px_rgba(147,51,234,0.5)] transition-all duration-300 ${location.pathname === "/"
+              <div className={`p-2 xl:p-3 bg-linear-to-tr rounded-lg group-hover:shadow-[0_0_20px_rgba(147,51,234,0.5)] transition-all duration-300 ${location.pathname === "/"
                 ? "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
                 : "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
                 }`}>
-                <BrainCircuit className="h-6 w-6 text-white" />
+                <BrainCircuit className="h-6 w-6 xl:h-8 xl:w-8 text-white" />
               </div>
-              <h1 className={`text-2xl font-light tracking-[0.3em] uppercase bg-clip-text text-transparent bg-linear-to-r ${location.pathname === "/"
+              <h1 className={`text-2xl xl:text-3xl font-light tracking-[0.3em] uppercase bg-clip-text text-transparent bg-linear-to-r ${location.pathname === "/"
                 ? "from-emerald-500 to-teal-500"
                 : "from-primary to-emerald-400"
                 }`}>
@@ -138,14 +138,14 @@ const Header = () => {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-2 shrink-0">
+          <nav className="hidden md:flex items-center space-x-2 xl:space-x-3 shrink-0">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
-                className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 border ${isActive(link)}`}
+                className={`flex items-center px-4 xl:px-5 py-2 xl:py-2.5 rounded-lg text-sm xl:text-base font-medium transition-all duration-300 border ${isActive(link)}`}
               >
-                <link.icon size={18} className="mr-2" />
+                <link.icon size={18} className="mr-2 xl:mr-2.5" />
                 {link.name}
               </Link>
             ))}
