@@ -52,12 +52,12 @@ export default function ListaNotificacoes({
           <thead>
             <tr className="border-b border-white/10 bg-white/[0.03] text-white/50 uppercase tracking-wider text-[11px] font-semibold">
               <th className="py-2.5 px-3">N.P. #</th>
-              <th className="py-2.5 px-2.5">Status / Prazo</th>
-              <th className="py-2.5 px-2.5">Motivo</th>
+              <th className="py-2.5 px-3 min-w-[260px]">Descrição / Regiões Afetadas</th>
+              <th className="py-2.5 px-3">Status / Prazo</th>
               <th className="py-2.5 px-2 text-center">Afetados</th>
               <th className="py-2.5 px-2.5">Início</th>
               <th className="py-2.5 px-2.5">Previsão</th>
-              <th className="py-2.5 px-3 min-w-[260px]">Descrição / Regiões Afetadas</th>
+              <th className="py-2.5 px-2.5">Motivo</th>
               <th className="py-2.5 px-3 text-right pr-4">Ações</th>
             </tr>
           </thead>
@@ -85,48 +85,63 @@ export default function ListaNotificacoes({
                     statusPrazo.isExpirada ? "bg-red-500/[0.02]" : ""
                   }`}
                 >
-                  {/* Coluna 1: Número da N.P. */}
+                  {/* Coluna 1: Número da N.P. (sem barrinha lateral) */}
                   <td className="py-2.5 px-3 whitespace-nowrap">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className={`w-1 h-6 rounded-full shrink-0 ${
-                          statusPrazo.isExpirada
-                            ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"
-                            : isEncerrada
-                            ? "bg-slate-600"
-                            : "bg-primary shadow-[0_0_8px_rgba(0,206,209,0.5)]"
+                    <span className="font-mono font-bold text-xs text-primary group-hover:underline">
+                      #{notif.numero || "—"}
+                    </span>
+                  </td>
+
+                  {/* Coluna 2: Descrição / Impacto */}
+                  <td className="py-2.5 px-3 max-w-xs md:max-w-md lg:max-w-lg">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        title={notif.descricao}
+                        className={`leading-normal text-[12px] text-white/85 ${
+                          !isExpandido
+                            ? "whitespace-nowrap overflow-hidden text-ellipsis block max-w-[280px] lg:max-w-[420px]"
+                            : "whitespace-pre-wrap block"
                         }`}
-                      />
-                      <span className="font-mono font-bold text-xs text-primary group-hover:underline">
-                        #{notif.numero || "—"}
+                      >
+                        {notif.descricao}
                       </span>
+                      {notif.descricao && notif.descricao.length > 55 && (
+                        <button
+                          onClick={() => toggleExpand(notif.id)}
+                          className="text-[10px] text-primary/70 hover:text-primary shrink-0 cursor-pointer p-0.5"
+                          title={isExpandido ? "Recolher texto" : "Expandir texto completo"}
+                        >
+                          {isExpandido ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                        </button>
+                      )}
                     </div>
                   </td>
 
-                  {/* Coluna 2: Status / Prazo */}
-                  <td className="py-2.5 px-2.5 whitespace-nowrap">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusPrazo.bgBadge}`}
-                    >
+                  {/* Coluna 3: Status / Prazo (Cores mais vivas e nítidas) */}
+                  <td
+                    className={`py-2 px-3.5 whitespace-nowrap transition-colors ${
+                      statusPrazo.isExpirada
+                        ? "bg-red-600/35 text-red-100 border-y border-red-500/40 shadow-[inset_0_0_12px_rgba(239,68,68,0.25)]"
+                        : isEncerrada
+                        ? "bg-slate-700/40 text-slate-200 border-y border-slate-600/30"
+                        : "bg-emerald-600/35 text-emerald-100 border-y border-emerald-500/40 shadow-[inset_0_0_12px_rgba(16,185,129,0.25)]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 font-extrabold text-[13px]">
                       {statusPrazo.isExpirada ? (
-                        <AlertTriangle size={11} className="animate-pulse" />
+                        <AlertTriangle size={15} className="text-red-300 shrink-0 animate-pulse" />
                       ) : isEncerrada ? (
-                        <CheckCircle2 size={11} />
+                        <CheckCircle2 size={15} className="text-slate-300 shrink-0" />
                       ) : (
-                        <Timer size={11} />
+                        <Timer size={15} className="text-emerald-300 shrink-0" />
                       )}
-                      <span>{statusPrazo.label}</span>
-                      <span className="opacity-80 font-mono text-[10px]">
+                      <span className="tracking-wide uppercase drop-shadow-sm">
+                        {statusPrazo.label}
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold opacity-95 ml-0.5 drop-shadow-sm">
                         ({statusPrazo.tempoTexto})
                       </span>
-                    </span>
-                  </td>
-
-                  {/* Coluna 3: Motivo */}
-                  <td className="py-2.5 px-2.5 whitespace-nowrap">
-                    <span className="font-medium text-white/90 text-xs">
-                      {notif.motivos_parada?.nome || notif.motivo || "Não informado"}
-                    </span>
+                    </div>
                   </td>
 
                   {/* Coluna 4: Clientes Afetados */}
@@ -167,29 +182,11 @@ export default function ListaNotificacoes({
                     )}
                   </td>
 
-                  {/* Coluna 7: Descrição / Impacto (Sem quebrar linha por padrão) */}
-                  <td className="py-2.5 px-3 max-w-xs md:max-w-md lg:max-w-lg">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        title={notif.descricao}
-                        className={`leading-normal text-[12px] text-white/85 ${
-                          !isExpandido
-                            ? "whitespace-nowrap overflow-hidden text-ellipsis block max-w-[280px] lg:max-w-[420px]"
-                            : "whitespace-pre-wrap block"
-                        }`}
-                      >
-                        {notif.descricao}
-                      </span>
-                      {notif.descricao && notif.descricao.length > 55 && (
-                        <button
-                          onClick={() => toggleExpand(notif.id)}
-                          className="text-[10px] text-primary/70 hover:text-primary shrink-0 cursor-pointer p-0.5"
-                          title={isExpandido ? "Recolher texto" : "Expandir texto completo"}
-                        >
-                          {isExpandido ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                        </button>
-                      )}
-                    </div>
+                  {/* Coluna 7: Motivo (No lugar de Status) */}
+                  <td className="py-2.5 px-2.5 whitespace-nowrap">
+                    <span className="font-medium text-white/90 text-xs">
+                      {notif.motivos_parada?.nome || notif.motivo || "Não informado"}
+                    </span>
                   </td>
 
                   {/* Coluna 8: Ações */}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { X, Clock, History, AlertCircle, Loader2, Sparkles, CheckCircle2 } from "lucide-react";
+import { X, Clock, Calendar, History, AlertCircle, Loader2, Sparkles, CheckCircle2 } from "lucide-react";
 import { toast } from "react-toastify";
-import { formatarDataHora, toInputDateTime } from "../../utils/notificacoesUtils";
+import { formatarDataHora } from "../../utils/notificacoesUtils";
 import {
   atualizarPrevisaoNotificacao,
   buscarHistoricoPrevisoes,
@@ -14,7 +14,8 @@ export default function AtualizarPrevisaoModal({
   usuarioId = null,
   onSuccess,
 }) {
-  const [novaPrevisao, setNovaPrevisao] = useState("");
+  const [dataPrevista, setDataPrevista] = useState("");
+  const [horaPrevista, setHoraPrevista] = useState("");
   const [observacao, setObservacao] = useState("");
   const [historico, setHistorico] = useState([]);
   const [isLoadingHistorico, setIsLoadingHistorico] = useState(false);
@@ -27,7 +28,12 @@ export default function AtualizarPrevisaoModal({
         ? new Date(notificacao.previsao_normalizacao)
         : new Date();
       const sugerida = new Date(base.getTime() + 60 * 60 * 1000);
-      setNovaPrevisao(toInputDateTime(sugerida));
+      const pad = (n) => String(n).padStart(2, "0");
+
+      setDataPrevista(
+        `${sugerida.getFullYear()}-${pad(sugerida.getMonth() + 1)}-${pad(sugerida.getDate())}`
+      );
+      setHoraPrevista(`${pad(sugerida.getHours())}:${pad(sugerida.getMinutes())}`);
       setObservacao("");
 
       // Carregar histórico
@@ -50,25 +56,39 @@ export default function AtualizarPrevisaoModal({
 
   if (!isOpen || !notificacao) return null;
 
+  // Função para somar minutos/horas mantendo data e hora atualizadas
   const adicionarMinutos = (minutos) => {
-    const base = novaPrevisao ? new Date(novaPrevisao) : new Date();
+    const base =
+      dataPrevista && horaPrevista
+        ? new Date(`${dataPrevista}T${horaPrevista}:00`)
+        : new Date();
     const nova = new Date(base.getTime() + minutos * 60 * 1000);
-    setNovaPrevisao(toInputDateTime(nova));
+    const pad = (n) => String(n).padStart(2, "0");
+
+    setDataPrevista(
+      `${nova.getFullYear()}-${pad(nova.getMonth() + 1)}-${pad(nova.getDate())}`
+    );
+    setHoraPrevista(`${pad(nova.getHours())}:${pad(nova.getMinutes())}`);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!novaPrevisao) {
-      toast.error("Informe a nova previsão");
+    if (!dataPrevista || !horaPrevista) {
+      toast.error("Informe a data e a hora da nova previsão");
       return;
     }
 
-    const novaPrevisaoObj = new Date(novaPrevisao);
-    const agora = new Date();
+    const novaPrevisaoObj = new Date(`${dataPrevista}T${horaPrevista}:00`);
 
+    if (isNaN(novaPrevisaoObj.getTime())) {
+      toast.error("Data ou horário inválido");
+      return;
+    }
+
+    const agora = new Date();
     if (novaPrevisaoObj <= agora) {
-      toast.warning("A nova previsão informada já está no passado.");
+      toast.warning("Atenção: A nova previsão informada já está no passado.");
     }
 
     try {
@@ -135,32 +155,64 @@ export default function AtualizarPrevisaoModal({
             </span>
           </div>
 
-          {/* Campo Nova Previsão */}
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-white/80 uppercase tracking-wider mb-2">
-              <Clock size={14} className="text-primary" />
-              Nova Data e Hora Prevista
+          {/* Escolha Explícita de Data e Hora */}
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-white/80 uppercase tracking-wider block">
+              Nova Previsão de Normalização
             </label>
-            <input
-              type="datetime-local"
-              value={novaPrevisao}
-              onChange={(e) => setNovaPrevisao(e.target.value)}
-              required
-              className="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-primary transition-colors"
-            />
-            {/* Atalhos */}
-            <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-              <span className="text-[10px] text-white/40 flex items-center gap-1">
-                <Sparkles size={11} /> Estender:
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <span className="text-[11px] text-white/50 flex items-center gap-1 mb-1 font-medium">
+                  <Calendar size={12} className="text-primary" /> Data Prevista
+                </span>
+                <div className="relative flex items-center">
+                  <input
+                    type="date"
+                    value={dataPrevista}
+                    onChange={(e) => setDataPrevista(e.target.value)}
+                    onClick={(e) => e.target.showPicker && e.target.showPicker()}
+                    required
+                    className="w-full bg-black/40 border border-white/15 rounded-lg pl-3 pr-9 py-2 text-white text-sm focus:outline-none focus:border-primary transition-colors cursor-pointer input-picker-custom"
+                  />
+                  <div className="absolute right-3 pointer-events-none text-white/90 flex items-center justify-center">
+                    <Calendar size={16} className="text-white drop-shadow-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <span className="text-[11px] text-white/50 flex items-center gap-1 mb-1 font-medium">
+                  <Clock size={12} className="text-primary" /> Horário Previsto
+                </span>
+                <div className="relative flex items-center">
+                  <input
+                    type="time"
+                    value={horaPrevista}
+                    onChange={(e) => setHoraPrevista(e.target.value)}
+                    onClick={(e) => e.target.showPicker && e.target.showPicker()}
+                    required
+                    className="w-full bg-black/40 border border-white/15 rounded-lg pl-3 pr-9 py-2 text-white text-sm focus:outline-none focus:border-primary transition-colors cursor-pointer input-picker-custom"
+                  />
+                  <div className="absolute right-3 pointer-events-none text-white/90 flex items-center justify-center">
+                    <Clock size={16} className="text-white drop-shadow-sm" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Atalhos Rápidos para Somar Horas */}
+            <div className="flex items-center gap-1.5 pt-1.5 flex-wrap">
+              <span className="text-[11px] text-white/40 flex items-center gap-1 font-medium">
+                <Sparkles size={11} className="text-primary" /> Ou adicione:
               </span>
-              {[30, 60, 120, 240].map((m) => (
+              {[30, 60, 120, 240, 480].map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => adicionarMinutos(m)}
-                  className="text-[10px] px-2 py-0.5 rounded bg-white/5 hover:bg-primary/20 text-white/70 hover:text-primary border border-white/10 transition-colors cursor-pointer"
+                  className="text-[11px] px-2.5 py-1 rounded-md bg-white/5 hover:bg-primary/20 text-white/80 hover:text-primary border border-white/10 transition-colors cursor-pointer font-mono font-medium"
                 >
-                  +{m < 60 ? `${m}min` : `${m / 60}h`}
+                  +{m < 60 ? `${m}m` : `${m / 60}h`}
                 </button>
               ))}
             </div>

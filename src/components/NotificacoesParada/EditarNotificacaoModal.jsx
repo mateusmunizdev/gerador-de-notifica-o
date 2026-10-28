@@ -106,13 +106,19 @@ export default function EditarNotificacaoModal({
               <Calendar size={14} className="text-primary" />
               Data e Hora do Início
             </label>
-            <input
-              type="datetime-local"
-              value={dataHoraParada}
-              onChange={(e) => setDataHoraParada(e.target.value)}
-              required
-              className="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary transition-colors"
-            />
+            <div className="relative flex items-center">
+              <input
+                type="datetime-local"
+                value={dataHoraParada}
+                onChange={(e) => setDataHoraParada(e.target.value)}
+                onClick={(e) => e.target.showPicker && e.target.showPicker()}
+                required
+                className="w-full bg-black/40 border border-white/15 rounded-lg pl-3 pr-10 py-2 text-white text-sm focus:outline-none focus:border-primary transition-colors cursor-pointer input-picker-custom"
+              />
+              <div className="absolute right-3 pointer-events-none text-white/90 flex items-center justify-center">
+                <Calendar size={17} className="text-white drop-shadow-sm" />
+              </div>
+            </div>
           </div>
 
           {/* Motivo e Clientes Afetados */}

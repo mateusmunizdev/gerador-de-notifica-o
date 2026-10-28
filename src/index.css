@@ -147,3 +147,21 @@
 .to-primary {
   --tw-gradient-to: var(--primary-dynamic) !important;
 }
+
+/* Ícones de calendário e relógio visíveis no tema escuro */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  color-scheme: dark !important;
+}
+
+.input-picker-custom::-webkit-calendar-picker-indicator {
+  opacity: 0 !important;
+  position: absolute !important;
+  right: 0 !important;
+  top: 0 !important;
+  width: 2.75rem !important;
+  height: 100% !important;
+  cursor: pointer !important;
+  z-index: 5 !important;
+}
