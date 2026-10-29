@@ -10,6 +10,10 @@ import {
   RotateCcw,
   ChevronDown,
   ChevronUp,
+  LayoutGrid,
+  List,
+  AlertTriangle,
+  Timer,
 } from "lucide-react";
 import { buscarNotificacoesAtivas } from "../../services/notificacoesParadaService";
 import { calcularStatusPrazo } from "../../utils/notificacoesUtils";
@@ -54,6 +58,31 @@ export default function VisualizacaoNP() {
 
   const toggleExpand = (id) => {
     setExpandidoId((prev) => (prev === id ? null : id));
+  };
+
+  // Modo de visualização: 'tabela' (padrão) ou 'cards' (cards compactos)
+  const [modoVisualizacao, setModoVisualizacao] = useState(() => {
+    try {
+      const saved = localStorage.getItem("np_visualizacao_modo");
+      if (saved === "cards" || saved === "tabela") return saved;
+    } catch {}
+    return "tabela";
+  });
+
+  const handleModoChange = (modo) => {
+    setModoVisualizacao(modo);
+    try {
+      localStorage.setItem("np_visualizacao_modo", modo);
+    } catch {}
+  };
+
+  const [cardsExpandidos, setCardsExpandidos] = useState({});
+
+  const toggleCardExpand = (id) => {
+    setCardsExpandidos((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
   };
 
   // Larguras das colunas em porcentagem (arrastáveis)
@@ -202,15 +231,45 @@ export default function VisualizacaoNP() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Botão Resetar Larguras */}
-          <button
-            onClick={resetarLarguras}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-all text-[11px] border border-white/10 cursor-pointer"
-            title="Restaurar tamanho padrão das colunas"
-          >
-            <RotateCcw size={11} />
-            <span className="hidden xl:inline">Resetar Colunas</span>
-          </button>
+          {/* Alternador de Modo: Tabela x Cards */}
+          <div className="flex items-center p-0.5 bg-black/60 border border-white/15 rounded-xl">
+            <button
+              onClick={() => handleModoChange("tabela")}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
+                modoVisualizacao === "tabela"
+                  ? "bg-primary text-black shadow-md shadow-primary/20"
+                  : "text-white/60 hover:text-white"
+              }`}
+              title="Visualizar em Tabela"
+            >
+              <List size={13} />
+              <span>Tabela</span>
+            </button>
+            <button
+              onClick={() => handleModoChange("cards")}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
+                modoVisualizacao === "cards"
+                  ? "bg-primary text-black shadow-md shadow-primary/20"
+                  : "text-white/60 hover:text-white"
+              }`}
+              title="Visualizar em Cards Compactos"
+            >
+              <LayoutGrid size={13} />
+              <span>Cards</span>
+            </button>
+          </div>
+
+          {/* Botão Resetar Larguras (apenas no modo tabela) */}
+          {modoVisualizacao === "tabela" && (
+            <button
+              onClick={resetarLarguras}
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-all text-[11px] border border-white/10 cursor-pointer"
+              title="Restaurar tamanho padrão das colunas"
+            >
+              <RotateCcw size={11} />
+              <span className="hidden xl:inline">Resetar Colunas</span>
+            </button>
+          )}
 
           {/* Relógio em Tempo Real */}
           <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-white/90 font-mono text-xs">
@@ -266,16 +325,18 @@ export default function VisualizacaoNP() {
           </p>
         </section>
 
-        {/* ── TABELA NOC (COLUNAS ARRASTÁVEIS, FONTE AUMENTADA E ALTO CONTRASTE) ── */}
-        <section className="w-full rounded-2xl overflow-hidden border border-[#234570] shadow-2xl bg-[#091a33]">
-          {isLoading ? (
+        {/* ── VISUALIZAÇÃO: LOADING, VAZIO, CARDS OU TABELA ── */}
+        {isLoading ? (
+          <section className="w-full rounded-2xl overflow-hidden border border-[#234570] shadow-2xl bg-[#091a33]">
             <div className="flex flex-col items-center justify-center py-16 sm:py-20 gap-3 text-white/50">
               <Loader2 size={32} className="animate-spin text-primary" />
               <span className="text-xs sm:text-sm xl:text-base font-mono">
                 Carregando notificações de parada...
               </span>
             </div>
-          ) : ativas.length === 0 ? (
+          </section>
+        ) : ativas.length === 0 ? (
+          <section className="w-full rounded-2xl overflow-hidden border border-[#234570] shadow-2xl bg-[#0a1b32]">
             <div className="flex flex-col items-center justify-center py-14 sm:py-20 gap-3 bg-[#0a1b32] w-full">
               <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
                 <CheckCircle2 size={40} className="text-emerald-400" />
@@ -290,7 +351,121 @@ export default function VisualizacaoNP() {
                 Todos os circuitos e serviços operando normalmente.
               </p>
             </div>
-          ) : (
+          </section>
+        ) : modoVisualizacao === "cards" ? (
+          /* ── GRID DE CARDS COMPACTOS ── */
+          <section className="w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 w-full">
+              {ativas.map((notif) => {
+                const status = calcularStatusPrazo(notif, dataReferencia);
+                const clientes = Number(notif.clientes_afetados) || 0;
+                const isExpirada = status.isExpirada;
+                const isCardExpandido = Boolean(cardsExpandidos[notif.id]);
+
+                return (
+                  <div
+                    key={notif.id}
+                    className={`rounded-xl border transition-all duration-200 flex flex-col justify-between p-3 ${
+                      isExpirada
+                        ? "bg-[#18111e]/95 border-red-500/50 hover:border-red-400 shadow-[0_4px_20px_rgba(239,68,68,0.15)]"
+                        : "bg-[#0b1626]/95 border-[#234570] hover:border-emerald-500/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)]"
+                    }`}
+                  >
+                    {/* Topo do Card: Número da NP + Badge de Prazo/Expirado + Setinha */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white/80 shrink-0">
+                          NP #{notif.numero || String(notif.id).slice(0, 5)}
+                        </span>
+                        <span
+                          className={`font-black text-[10px] sm:text-[11px] px-2 py-0.5 rounded uppercase tracking-wider shrink-0 ${
+                            isExpirada
+                              ? "bg-red-500 text-white shadow-sm shadow-red-900/50"
+                              : "bg-emerald-500 text-black shadow-sm shadow-emerald-900/50"
+                          }`}
+                        >
+                          {isExpirada ? "EXPIRADO" : "NO PRAZO"}
+                        </span>
+                      </div>
+
+                      <button
+                        onClick={() => toggleCardExpand(notif.id)}
+                        className="p-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition-colors cursor-pointer shrink-0"
+                        title={isCardExpandido ? "Recolher detalhes" : "Ver card detalhado"}
+                      >
+                        {isCardExpandido ? (
+                          <ChevronUp size={16} strokeWidth={2.5} />
+                        ) : (
+                          <ChevronDown size={16} strokeWidth={2.5} />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Descrição em Linha Única (Sem quebrar linhas) */}
+                    <div className="mt-2 min-w-0">
+                      <p
+                        title={notif.descricao}
+                        className={`text-xs sm:text-sm font-semibold text-slate-100 ${
+                          isCardExpandido ? "whitespace-normal break-words" : "truncate"
+                        }`}
+                      >
+                        {notif.descricao || "Sem descrição"}
+                      </p>
+                    </div>
+
+                    {/* Conteúdo Detalhado (Descendo para baixo ao clicar na setinha) */}
+                    {isCardExpandido && (
+                      <div className="mt-3 pt-2.5 border-t border-white/10 flex flex-col gap-2 text-xs">
+                        {notif.motivos_parada?.nome && (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] text-white/40 uppercase font-mono">Motivo:</span>
+                            <span className="text-white/90 font-medium truncate text-right">
+                              {notif.motivos_parada.nome}
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-white/40 uppercase font-mono">Início:</span>
+                          <span className="text-white/80 font-mono text-[11px]">
+                            {formatarDataHoraCompleta(notif.data_hora_parada)}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-white/40 uppercase font-mono">Previsão:</span>
+                          <span className="text-white/80 font-mono text-[11px]">
+                            {formatarDataHoraCompleta(notif.previsao_normalizacao)}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-white/40 uppercase font-mono">Clientes:</span>
+                          <span className="font-mono font-bold text-emerald-400">
+                            {clientes.toLocaleString("pt-BR")}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
+                          <span className="text-[11px] text-white/40 uppercase font-mono">Tempo:</span>
+                          <span
+                            className={`font-mono text-[11px] font-bold ${
+                              isExpirada ? "text-red-400" : "text-emerald-400"
+                            }`}
+                          >
+                            {status.tempoTexto}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ) : (
+          /* ── TABELA NOC (COLUNAS ARRASTÁVEIS, FONTE AUMENTADA E ALTO CONTRASTE) ── */
+          <section className="w-full rounded-2xl overflow-hidden border border-[#234570] shadow-2xl bg-[#091a33]">
             <div className="overflow-x-auto w-full custom-scrollbar">
               <table id="tabela-np-tv" className="w-full border-collapse">
                 <colgroup>
@@ -486,8 +661,8 @@ export default function VisualizacaoNP() {
                 </tbody>
               </table>
             </div>
-          )}
-        </section>
+          </section>
+        )}
       </main>
     </div>
   );
