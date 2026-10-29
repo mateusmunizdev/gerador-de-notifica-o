@@ -61,7 +61,7 @@ export default function HistoricoPrevisoesModal({
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4">
+        <div className="p-4 sm:p-6 overflow-y-auto overflow-x-hidden custom-scrollbar flex-1 space-y-4 w-full">
           {/* Status Inicial */}
           <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-1.5">
             <div className="flex items-center justify-between text-xs text-white/60">
@@ -113,7 +113,7 @@ export default function HistoricoPrevisoesModal({
                     </div>
 
                     {item.observacao && (
-                      <div className="text-xs text-white/80 bg-black/40 p-2.5 rounded-lg border border-white/5 italic">
+                      <div className="text-xs text-white/80 bg-black/40 p-2.5 rounded-lg border border-white/5 italic break-words">
                         "{item.observacao}"
                       </div>
                     )}

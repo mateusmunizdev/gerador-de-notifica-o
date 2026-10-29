@@ -146,7 +146,7 @@ export default function AtualizarPrevisaoModal({
         </div>
 
         {/* Corpo */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 custom-scrollbar flex-1">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto overflow-x-hidden space-y-4 custom-scrollbar flex-1 w-full">
           {/* Previsão Atual */}
           <div className="p-3 rounded-lg bg-white/5 border border-white/10 flex items-center justify-between">
             <span className="text-xs text-white/60">Previsão Atual Vigente:</span>
@@ -234,7 +234,7 @@ export default function AtualizarPrevisaoModal({
           </div>
 
           {/* Histórico Anterior */}
-          <div className="pt-2 border-t border-white/10">
+          <div className="pt-2 border-t border-white/10 w-full overflow-hidden">
             <h4 className="text-xs font-semibold text-white/70 flex items-center gap-1.5 mb-2.5">
               <History size={14} className="text-primary" />
               Histórico de Alterações Anteriores ({historico.length})
@@ -249,25 +249,25 @@ export default function AtualizarPrevisaoModal({
                 Nenhuma alteração de prazo foi registrada anteriormente nesta N.P.
               </p>
             ) : (
-              <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
+              <div className="space-y-2 max-h-40 overflow-y-auto overflow-x-hidden custom-scrollbar pr-1 w-full">
                 {historico.map((item) => (
                   <div
                     key={item.id}
-                    className="p-2.5 rounded-lg bg-black/30 border border-white/5 text-xs flex flex-col gap-1"
+                    className="p-2.5 rounded-lg bg-black/30 border border-white/5 text-xs flex flex-col gap-1 w-full overflow-hidden"
                   >
-                    <div className="flex items-center justify-between text-white/50 text-[11px]">
-                      <span>{formatarDataHora(item.alterada_em)}</span>
-                      <span className="text-primary font-mono">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-white/50 text-[11px]">
+                      <span className="whitespace-nowrap">{formatarDataHora(item.alterada_em)}</span>
+                      <span className="text-primary font-mono whitespace-nowrap">
                         Novo prazo: {formatarDataHora(item.nova_previsao)}
                       </span>
                     </div>
                     {item.previsao_anterior && (
-                      <div className="text-[11px] text-white/40">
+                      <div className="text-[11px] text-white/40 truncate">
                         Anterior: {formatarDataHora(item.previsao_anterior)}
                       </div>
                     )}
                     {item.observacao && (
-                      <div className="text-white/80 italic text-[11px] bg-white/5 p-1.5 rounded mt-0.5">
+                      <div className="text-white/80 italic text-[11px] bg-white/5 p-1.5 rounded mt-0.5 break-words">
                         "{item.observacao}"
                       </div>
                     )}

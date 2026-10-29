@@ -24,13 +24,13 @@ const LogoutButton = ({ fullWidth = false }) => {
         id="btn-logout"
         onClick={() => setShowConfirm(true)}
         title="Sair"
-        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium
+        className={`flex items-center gap-1.5 px-2 lg:px-2.5 py-1.5 rounded-lg text-xs lg:text-sm font-medium
           text-slate-400 border border-transparent
           hover:text-red-400 hover:bg-red-500/10
           transition-all duration-200
           ${fullWidth ? "w-full" : ""}`}
       >
-        <LogOut size={16} />
+        <LogOut size={15} />
         <span className={fullWidth ? "" : "hidden lg:inline"}>Sair</span>
       </button>
 
@@ -92,32 +92,27 @@ const Header = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-10 bg-slate-900/80 backdrop-blur-md border-b border-white/10 shadow-lg">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
-        <div className="flex items-center justify-between h-16 xl:h-20">
+    <header className="sticky top-0 z-10 bg-slate-900/80 backdrop-blur-md border-b border-white/10 shadow-lg w-full overflow-hidden">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
 
           {/* Logo e Relógio */}
-          <div className="shrink-0 flex items-center gap-6">
+          <div className="shrink-0 flex items-center gap-2.5 sm:gap-4">
             <div className="flex items-center gap-2 group cursor-pointer">
-              <div className={`p-2 xl:p-3 bg-linear-to-tr rounded-lg group-hover:shadow-[0_0_20px_rgba(147,51,234,0.5)] transition-all duration-300 ${location.pathname === "/"
-                ? "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
-                : "from-primary to-emerald-500 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
-                }`}>
-                <BrainCircuit className="h-6 w-6 xl:h-8 xl:w-8 text-white" />
+              <div className="p-1.5 sm:p-2 bg-gradient-to-tr rounded-lg from-primary to-emerald-500 shadow-[0_0_15px_rgba(0,206,209,0.3)] transition-all duration-300">
+                <BrainCircuit className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
-              <h1 className={`text-2xl xl:text-3xl font-light tracking-[0.3em] uppercase bg-clip-text text-transparent bg-linear-to-r ${location.pathname === "/"
-                ? "from-emerald-500 to-teal-500"
-                : "from-primary to-emerald-400"
-                }`}>
+              <h1 className="text-xl sm:text-2xl font-light tracking-[0.2em] sm:tracking-[0.3em] uppercase bg-clip-text text-transparent bg-gradient-to-r from-primary to-emerald-400">
                 Orion
               </h1>
             </div>
 
-            <div className="hidden lg:flex items-center gap-2 text-white/50 bg-black/20 px-3 py-1.5 rounded-full border border-white/5 shadow-inner">
-              <Clock size={14} className="text-primary" />
-              <div className="flex font-mono text-sm tabular-nums">
+            {/* Relógio só em telas grandes (xl+) */}
+            <div className="hidden xl:flex items-center gap-1.5 text-white/50 bg-black/20 px-2.5 py-1 rounded-full border border-white/5 shadow-inner">
+              <Clock size={13} className="text-primary" />
+              <div className="flex font-mono text-xs tabular-nums">
                 {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }).split('').map((char, idx) => (
-                  <span key={idx} className="inline-block w-[9px] text-center">
+                  <span key={idx} className="inline-block w-[8px] text-center">
                     {char}
                   </span>
                 ))}
@@ -128,29 +123,29 @@ const Header = () => {
             <ThemeSwitcher />
           </div>
 
-          {/* Bem vindo */}
-          <div className="hidden md:flex flex-1 justify-center items-center">
+          {/* Bem vindo (apenas em telas grandes para não quebrar a navegação) */}
+          <div className="hidden xl:flex flex-1 justify-center items-center px-2">
             {nomeSaudacao && (
-              <span className="text-white/70 text-sm font-medium px-4 py-1.5 bg-white/5 rounded-full border border-white/5">
+              <span className="text-white/70 text-xs font-medium px-3 py-1 bg-white/5 rounded-full border border-white/5 truncate max-w-[200px]">
                 Bem-vindo(a), <strong className="text-primary">{nomeSaudacao}</strong>!
               </span>
             )}
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-2 xl:space-x-3 shrink-0">
+          <nav className="hidden md:flex items-center space-x-1 lg:space-x-1.5 shrink-0">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
-                className={`flex items-center px-4 xl:px-5 py-2 xl:py-2.5 rounded-lg text-sm xl:text-base font-medium transition-all duration-300 border ${isActive(link)}`}
+                className={`flex items-center px-2 sm:px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all duration-300 border whitespace-nowrap ${isActive(link)}`}
               >
-                <link.icon size={18} className="mr-2 xl:mr-2.5" />
-                {link.name}
+                <link.icon size={15} className="mr-1.5 shrink-0" />
+                <span>{link.name}</span>
               </Link>
             ))}
 
-            <div className="w-px h-6 bg-white/10 mx-4" />
+            <div className="w-px h-5 bg-white/10 mx-1.5 lg:mx-2.5" />
             <LogoutButton />
           </nav>
 
@@ -158,9 +153,9 @@ const Header = () => {
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
             >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>

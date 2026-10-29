@@ -123,7 +123,7 @@ export default function NovaNotificacaoModal({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 custom-scrollbar flex-1">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto overflow-x-hidden space-y-5 custom-scrollbar flex-1 w-full">
           {/* Linha 1: Início da parada e Previsão */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

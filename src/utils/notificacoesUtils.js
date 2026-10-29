@@ -23,6 +23,29 @@ export function formatarDataHora(isoString) {
 }
 
 /**
+ * Formata data e hora de forma compacta para tabelas NOC sem quebra lateral
+ */
+export function formatarDataHoraCurta(isoString) {
+  if (!isoString) return { data: "-", hora: "", full: "-" };
+  try {
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return { data: "-", hora: "", full: "-" };
+    const dia = String(d.getDate()).padStart(2, "0");
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const ano = d.getFullYear();
+    const hora = String(d.getHours()).padStart(2, "0");
+    const min = String(d.getMinutes()).padStart(2, "0");
+    return {
+      data: `${dia}/${mes}`,
+      hora: `${hora}:${min}`,
+      full: `${dia}/${mes}/${ano} às ${hora}:${min}`,
+    };
+  } catch {
+    return { data: "-", hora: "", full: "-" };
+  }
+}
+
+/**
  * Converte data para input datetime-local (YYYY-MM-DDTHH:mm) no fuso local
  */
 export function toInputDateTime(date = new Date()) {
@@ -129,8 +152,13 @@ export function formatarTextoNotificacaoParaCopia(notificacao) {
   texto += `Previsão de normalização: ${previsao}\n`;
   texto += `Status: ${notificacao.status === "encerrada" ? "Encerrada" : statusPrazo.label.toUpperCase()}\n`;
 
-  if (notificacao.status === "encerrada" && notificacao.encerrada_em) {
-    texto += `Encerrada em: ${formatarDataHora(notificacao.encerrada_em)}\n`;
+  if (notificacao.status === "encerrada") {
+    if (notificacao.encerrada_em) {
+      texto += `Encerrada em: ${formatarDataHora(notificacao.encerrada_em)}\n`;
+    }
+    if (notificacao.descricao_normalizacao) {
+      texto += `\nNormalização:\n${notificacao.descricao_normalizacao}\n`;
+    }
   }
 
   texto += `\nDescrição / Impacto:\n${notificacao.descricao}\n`;

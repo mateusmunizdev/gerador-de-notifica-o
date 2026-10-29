@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { X, CheckCircle2, AlertTriangle, Loader2, Clock } from "lucide-react";
+import { useState, useEffect } from "react";
+import { X, CheckCircle2, AlertTriangle, Loader2, Clock, FileText } from "lucide-react";
 import { toast } from "react-toastify";
 import { formatarDataHora } from "../../utils/notificacoesUtils";
 import { encerrarNotificacao } from "../../services/notificacoesParadaService";
@@ -11,7 +11,14 @@ export default function EncerrarModal({
   usuarioId = null,
   onSuccess,
 }) {
+  const [descricaoNormalizacao, setDescricaoNormalizacao] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setDescricaoNormalizacao("");
+    }
+  }, [isOpen]);
 
   if (!isOpen || !notificacao) return null;
 
@@ -24,12 +31,22 @@ export default function EncerrarModal({
   const minutos = minutosTotais % 60;
   const duracaoTexto = `${horas}h ${minutos}min`;
 
-  const handleConfirmar = async () => {
+  const handleConfirmar = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+
+    const descNormalizacaoTrimmed = descricaoNormalizacao.trim();
+
+    if (!descNormalizacaoTrimmed) {
+      toast.error("Informe a descrição de normalização para poder encerrar a notificação.");
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       await encerrarNotificacao({
         notificacaoId: notificacao.id,
         encerradaPor: usuarioId,
+        descricaoNormalizacao: descNormalizacaoTrimmed,
       });
 
       toast.success(`Notificação N.P. #${notificacao.numero} encerrada com sucesso!`);
@@ -50,7 +67,7 @@ export default function EncerrarModal({
         onClick={() => !isSubmitting && onClose()}
       />
 
-      <div className="relative w-full max-w-md bg-[#0b101b] border border-emerald-500/30 rounded-2xl shadow-2xl overflow-hidden flex flex-col z-10 animate-in fade-in zoom-in duration-200">
+      <div className="relative w-full max-w-lg bg-[#0b101b] border border-emerald-500/30 rounded-2xl shadow-2xl overflow-hidden flex flex-col z-10 animate-in fade-in zoom-in duration-200">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-white/10 bg-emerald-500/10">
           <div className="flex items-center gap-3">
@@ -76,8 +93,8 @@ export default function EncerrarModal({
           </button>
         </div>
 
-        {/* Corpo */}
-        <div className="p-6 space-y-4">
+        {/* Formulário / Corpo */}
+        <form onSubmit={handleConfirmar} className="p-6 space-y-4">
           <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2 text-xs">
             <div className="flex justify-between text-white/60">
               <span>Identificador:</span>
@@ -109,12 +126,32 @@ export default function EncerrarModal({
             </div>
           </div>
 
+          {/* Campo Descrição de Normalização (Obrigatório) */}
+          <div>
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-white/90 uppercase tracking-wider mb-2">
+              <FileText size={14} className="text-emerald-400" />
+              Descrição de Normalização <span className="text-red-400 font-bold">*</span>
+            </label>
+            <textarea
+              rows={3}
+              value={descricaoNormalizacao}
+              onChange={(e) => setDescricaoNormalizacao(e.target.value)}
+              placeholder="Descreva detalhadamente a causa identificada e o procedimento realizado para normalizar o serviço..."
+              required
+              disabled={isSubmitting}
+              className="w-full bg-black/40 border border-white/15 focus:border-emerald-500 rounded-lg px-3 py-2 text-white text-sm focus:outline-none transition-colors resize-y min-h-[75px] placeholder:text-white/30"
+            />
+            <p className="text-[11px] text-white/40 mt-1">
+              * Campo obrigatório para concluir o encerramento da N.P.
+            </p>
+          </div>
+
           <div className="flex items-start gap-2.5 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
             <AlertTriangle size={16} className="shrink-0 mt-0.5" />
             <span>
               Ao confirmar o encerramento, esta notificação sairá da lista de
-              ativas e será movida para o histórico de encerradas com a data e
-              hora exatas de normalização.
+              ativas e será movida para o histórico de encerradas com a data,
+              hora e justificativa de normalização registradas.
             </span>
           </div>
 
@@ -129,10 +166,9 @@ export default function EncerrarModal({
               Cancelar
             </button>
             <button
-              type="button"
-              onClick={handleConfirmar}
-              disabled={isSubmitting}
-              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition-all shadow-lg shadow-emerald-500/25 cursor-pointer disabled:opacity-50"
+              type="submit"
+              disabled={isSubmitting || !descricaoNormalizacao.trim()}
+              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition-all shadow-lg shadow-emerald-500/25 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
@@ -147,7 +183,7 @@ export default function EncerrarModal({
               )}
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
   );

@@ -149,6 +149,18 @@ export default function CardNotificacao({
         </p>
       </div>
 
+      {/* Descrição de Normalização (quando encerrada) */}
+      {isEncerrada && notificacao.descricao_normalizacao && (
+        <div className="text-xs leading-relaxed bg-emerald-500/10 p-3 rounded-xl border border-emerald-500/20 text-emerald-200">
+          <div className="flex items-center gap-1.5 text-emerald-400 text-[11px] uppercase tracking-wider font-semibold mb-1">
+            <CheckCircle2 size={12} /> Descrição de Normalização
+          </div>
+          <p className="whitespace-pre-wrap text-emerald-100/90">
+            {notificacao.descricao_normalizacao}
+          </p>
+        </div>
+      )}
+
       {/* Barra de Ações */}
       <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10 flex-wrap">
         {/* Ação 1: Copiar */}

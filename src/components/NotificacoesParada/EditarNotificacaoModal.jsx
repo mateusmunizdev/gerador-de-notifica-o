@@ -15,6 +15,7 @@ export default function EditarNotificacaoModal({
   const [motivoId, setMotivoId] = useState("");
   const [clientesAfetados, setClientesAfetados] = useState("");
   const [descricao, setDescricao] = useState("");
+  const [descricaoNormalizacao, setDescricaoNormalizacao] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export default function EditarNotificacaoModal({
           : "0"
       );
       setDescricao(notificacao.descricao || "");
+      setDescricaoNormalizacao(notificacao.descricao_normalizacao || "");
     }
   }, [isOpen, notificacao]);
 
@@ -44,6 +46,11 @@ export default function EditarNotificacaoModal({
       return;
     }
 
+    if (notificacao.status === "encerrada" && !descricaoNormalizacao.trim()) {
+      toast.error("A descrição de normalização é obrigatória para notificações encerradas");
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       await editarNotificacao({
@@ -52,6 +59,7 @@ export default function EditarNotificacaoModal({
         motivo_id: motivoId || null,
         clientes_afetados: Number(clientesAfetados) || 0,
         descricao: descricao.trim(),
+        descricao_normalizacao: notificacao.status === "encerrada" ? descricaoNormalizacao.trim() : undefined,
       });
 
       toast.success(`N.P. #${notificacao.numero} atualizada com sucesso!`);
@@ -99,7 +107,7 @@ export default function EditarNotificacaoModal({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 custom-scrollbar flex-1">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto overflow-x-hidden space-y-4 custom-scrollbar flex-1 w-full">
           {/* Início da Parada */}
           <div>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-white/80 uppercase tracking-wider mb-2">
@@ -173,6 +181,24 @@ export default function EditarNotificacaoModal({
               className="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary transition-colors resize-y min-h-[54px]"
             />
           </div>
+
+          {/* Se estiver encerrada, exibe campo para editar Descrição da Normalização */}
+          {notificacao.status === "encerrada" && (
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-white/80 uppercase tracking-wider mb-2">
+                <FileText size={14} className="text-emerald-400" />
+                Descrição da Normalização <span className="text-red-400 font-bold">*</span>
+              </label>
+              <textarea
+                rows={2}
+                value={descricaoNormalizacao}
+                onChange={(e) => setDescricaoNormalizacao(e.target.value)}
+                placeholder="Descrição do procedimento técnico efetuado..."
+                required
+                className="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500 transition-colors resize-y min-h-[54px]"
+              />
+            </div>
+          )}
 
           {/* Dica */}
           <div className="p-3 rounded-lg bg-white/5 border border-white/10 text-xs text-white/50">

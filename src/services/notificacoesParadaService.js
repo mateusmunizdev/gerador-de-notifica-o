@@ -39,6 +39,7 @@ export async function buscarNotificacoesAtivas() {
       clientes_afetados,
       status,
       encerrada_em,
+      descricao_normalizacao,
       criada_por,
       created_at,
       updated_at,
@@ -93,6 +94,7 @@ export async function buscarNotificacoesEncerradas() {
       clientes_afetados,
       status,
       encerrada_em,
+      descricao_normalizacao,
       criada_por,
       encerrada_por,
       created_at,
@@ -160,6 +162,7 @@ export async function editarNotificacao({
   motivo_id,
   clientes_afetados,
   data_hora_parada,
+  descricao_normalizacao,
 }) {
   const updateData = {
     descricao: descricao.trim(),
@@ -170,6 +173,10 @@ export async function editarNotificacao({
 
   if (data_hora_parada) {
     updateData.data_hora_parada = data_hora_parada;
+  }
+
+  if (descricao_normalizacao !== undefined) {
+    updateData.descricao_normalizacao = descricao_normalizacao ? descricao_normalizacao.trim() : null;
   }
 
   const { data, error } = await supabase
@@ -278,6 +285,7 @@ export async function buscarHistoricoPrevisoes(notificacaoId) {
 export async function encerrarNotificacao({
   notificacaoId,
   encerradaPor = null,
+  descricaoNormalizacao,
 }) {
   const agoraISO = new Date().toISOString();
 
@@ -287,6 +295,7 @@ export async function encerrarNotificacao({
       status: "encerrada",
       encerrada_em: agoraISO,
       encerrada_por: encerradaPor,
+      descricao_normalizacao: (descricaoNormalizacao || "").trim(),
       updated_at: agoraISO,
     })
     .eq("id", notificacaoId)
