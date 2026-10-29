@@ -76,13 +76,10 @@ export default function VisualizacaoNP() {
     } catch {}
   };
 
-  const [cardsExpandidos, setCardsExpandidos] = useState({});
+  const [cardExpandidoId, setCardExpandidoId] = useState(null);
 
   const toggleCardExpand = (id) => {
-    setCardsExpandidos((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setCardExpandidoId((prev) => (prev === id ? null : id));
   };
 
   // Larguras das colunas em porcentagem (arrastáveis)
@@ -355,17 +352,17 @@ export default function VisualizacaoNP() {
         ) : modoVisualizacao === "cards" ? (
           /* ── GRID DE CARDS COM FUNDO VERDE / VERMELHO E ALTO CONTRASTE ── */
           <section className="w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5 sm:gap-4 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5 sm:gap-4 w-full items-start">
               {ativas.map((notif) => {
                 const status = calcularStatusPrazo(notif, dataReferencia);
                 const clientes = Number(notif.clientes_afetados) || 0;
                 const isExpirada = status.isExpirada;
-                const isCardExpandido = Boolean(cardsExpandidos[notif.id]);
+                const isCardExpandido = cardExpandidoId === notif.id;
 
                 return (
                   <div
                     key={notif.id}
-                    className={`rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between p-3.5 sm:p-4 shadow-xl ${
+                    className={`rounded-2xl border-2 transition-all duration-200 flex flex-col p-3.5 sm:p-4 shadow-xl ${
                       isExpirada
                         ? "bg-[#8b1515] border-red-400/90 text-white shadow-red-950/40"
                         : "bg-[#145a32] border-emerald-400/90 text-white shadow-emerald-950/40"
