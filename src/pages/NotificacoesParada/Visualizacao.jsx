@@ -353,9 +353,9 @@ export default function VisualizacaoNP() {
             </div>
           </section>
         ) : modoVisualizacao === "cards" ? (
-          /* ── GRID DE CARDS COMPACTOS ── */
+          /* ── GRID DE CARDS COM FUNDO VERDE / VERMELHO E ALTO CONTRASTE ── */
           <section className="w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5 sm:gap-4 w-full">
               {ativas.map((notif) => {
                 const status = calcularStatusPrazo(notif, dataReferencia);
                 const clientes = Number(notif.clientes_afetados) || 0;
@@ -365,23 +365,23 @@ export default function VisualizacaoNP() {
                 return (
                   <div
                     key={notif.id}
-                    className={`rounded-xl border transition-all duration-200 flex flex-col justify-between p-3 ${
+                    className={`rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between p-3.5 sm:p-4 shadow-xl ${
                       isExpirada
-                        ? "bg-[#18111e]/95 border-red-500/50 hover:border-red-400 shadow-[0_4px_20px_rgba(239,68,68,0.15)]"
-                        : "bg-[#0b1626]/95 border-[#234570] hover:border-emerald-500/50 shadow-[0_4px_20px_rgba(0,0,0,0.3)]"
+                        ? "bg-[#8b1515] border-red-400/90 text-white shadow-red-950/40"
+                        : "bg-[#145a32] border-emerald-400/90 text-white shadow-emerald-950/40"
                     }`}
                   >
                     {/* Topo do Card: Número da NP + Badge de Prazo/Expirado + Setinha */}
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white/80 shrink-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono text-xs sm:text-sm font-bold px-2 py-0.5 rounded-lg bg-black/40 text-white border border-white/20 shrink-0">
                           NP #{notif.numero || String(notif.id).slice(0, 5)}
                         </span>
                         <span
-                          className={`font-black text-[10px] sm:text-[11px] px-2 py-0.5 rounded uppercase tracking-wider shrink-0 ${
+                          className={`font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg uppercase tracking-wider shrink-0 shadow-sm ${
                             isExpirada
-                              ? "bg-red-500 text-white shadow-sm shadow-red-900/50"
-                              : "bg-emerald-500 text-black shadow-sm shadow-emerald-900/50"
+                              ? "bg-white text-red-900"
+                              : "bg-white text-emerald-900"
                           }`}
                         >
                           {isExpirada ? "EXPIRADO" : "NO PRAZO"}
@@ -390,22 +390,22 @@ export default function VisualizacaoNP() {
 
                       <button
                         onClick={() => toggleCardExpand(notif.id)}
-                        className="p-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition-colors cursor-pointer shrink-0"
+                        className="p-1.5 rounded-lg bg-black/30 hover:bg-black/50 text-white border border-white/20 transition-all cursor-pointer shrink-0"
                         title={isCardExpandido ? "Recolher detalhes" : "Ver card detalhado"}
                       >
                         {isCardExpandido ? (
-                          <ChevronUp size={16} strokeWidth={2.5} />
+                          <ChevronUp size={18} strokeWidth={2.5} />
                         ) : (
-                          <ChevronDown size={16} strokeWidth={2.5} />
+                          <ChevronDown size={18} strokeWidth={2.5} />
                         )}
                       </button>
                     </div>
 
                     {/* Descrição em Linha Única (Sem quebrar linhas) */}
-                    <div className="mt-2 min-w-0">
+                    <div className="mt-3 min-w-0">
                       <p
                         title={notif.descricao}
-                        className={`text-xs sm:text-sm font-semibold text-slate-100 ${
+                        className={`text-sm sm:text-base font-bold text-white tracking-wide leading-snug ${
                           isCardExpandido ? "whitespace-normal break-words" : "truncate"
                         }`}
                       >
@@ -415,44 +415,50 @@ export default function VisualizacaoNP() {
 
                     {/* Conteúdo Detalhado (Descendo para baixo ao clicar na setinha) */}
                     {isCardExpandido && (
-                      <div className="mt-3 pt-2.5 border-t border-white/10 flex flex-col gap-2 text-xs">
+                      <div className="mt-3.5 pt-3 border-t border-white/20 flex flex-col gap-2.5 text-xs sm:text-sm bg-black/25 -mx-3.5 -mb-3.5 p-3.5 rounded-b-xl border-x-0 border-b-0">
                         {notif.motivos_parada?.nome && (
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] text-white/40 uppercase font-mono">Motivo:</span>
-                            <span className="text-white/90 font-medium truncate text-right">
+                            <span className="text-[11px] sm:text-xs text-white/70 uppercase font-mono font-bold">
+                              Motivo:
+                            </span>
+                            <span className="text-white font-semibold truncate text-right">
                               {notif.motivos_parada.nome}
                             </span>
                           </div>
                         )}
 
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-white/40 uppercase font-mono">Início:</span>
-                          <span className="text-white/80 font-mono text-[11px]">
+                          <span className="text-[11px] sm:text-xs text-white/70 uppercase font-mono font-bold">
+                            Início:
+                          </span>
+                          <span className="text-white font-mono text-xs sm:text-sm font-semibold">
                             {formatarDataHoraCompleta(notif.data_hora_parada)}
                           </span>
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-white/40 uppercase font-mono">Previsão:</span>
-                          <span className="text-white/80 font-mono text-[11px]">
+                          <span className="text-[11px] sm:text-xs text-white/70 uppercase font-mono font-bold">
+                            Previsão:
+                          </span>
+                          <span className="text-white font-mono text-xs sm:text-sm font-semibold">
                             {formatarDataHoraCompleta(notif.previsao_normalizacao)}
                           </span>
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-white/40 uppercase font-mono">Clientes:</span>
-                          <span className="font-mono font-bold text-emerald-400">
+                          <span className="text-[11px] sm:text-xs text-white/70 uppercase font-mono font-bold">
+                            Clientes:
+                          </span>
+                          <span className="font-mono font-black text-sm sm:text-base text-white">
                             {clientes.toLocaleString("pt-BR")}
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
-                          <span className="text-[11px] text-white/40 uppercase font-mono">Tempo:</span>
-                          <span
-                            className={`font-mono text-[11px] font-bold ${
-                              isExpirada ? "text-red-400" : "text-emerald-400"
-                            }`}
-                          >
+                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/15">
+                          <span className="text-[11px] sm:text-xs text-white/70 uppercase font-mono font-bold">
+                            Tempo:
+                          </span>
+                          <span className="font-mono text-xs sm:text-sm font-black text-white bg-black/40 px-2 py-0.5 rounded border border-white/20">
                             {status.tempoTexto}
                           </span>
                         </div>
