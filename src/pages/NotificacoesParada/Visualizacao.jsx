@@ -7,6 +7,9 @@ import {
   ArrowLeft,
   Maximize2,
   Minimize2,
+  RotateCcw,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { buscarNotificacoesAtivas } from "../../services/notificacoesParadaService";
 import { calcularStatusPrazo } from "../../utils/notificacoesUtils";
@@ -32,6 +35,14 @@ function formatarDataHoraCompleta(isoString) {
   }
 }
 
+const COLUNAS_PADRAO = {
+  descricao: 38,
+  parada: 17,
+  status: 12,
+  previsao: 17,
+  clientes: 16,
+};
+
 export default function VisualizacaoNP() {
   const [ativas, setAtivas] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -39,6 +50,32 @@ export default function VisualizacaoNP() {
   const [lastUpdated, setLastUpdated] = useState(new Date());
   const [dataReferencia, setDataReferencia] = useState(new Date());
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [expandidoId, setExpandidoId] = useState(null);
+
+  const toggleExpand = (id) => {
+    setExpandidoId((prev) => (prev === id ? null : id));
+  };
+
+  // Larguras das colunas em porcentagem (arrastáveis)
+  const [colWidths, setColWidths] = useState(() => {
+    try {
+      const saved = localStorage.getItem("np_col_widths_v3");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (
+          parsed &&
+          typeof parsed.descricao === "number" &&
+          typeof parsed.parada === "number" &&
+          typeof parsed.status === "number" &&
+          typeof parsed.previsao === "number" &&
+          typeof parsed.clientes === "number"
+        ) {
+          return parsed;
+        }
+      }
+    } catch { }
+    return COLUNAS_PADRAO;
+  });
 
   // Relógio ao vivo a cada segundo
   useEffect(() => {
@@ -99,115 +136,174 @@ export default function VisualizacaoNP() {
     return () => document.removeEventListener("fullscreenchange", handleFsChange);
   }, []);
 
+  // Resetar larguras para o padrão
+  const resetarLarguras = () => {
+    setColWidths(COLUNAS_PADRAO);
+    try {
+      localStorage.removeItem("np_col_widths_v3");
+    } catch { }
+  };
+
+  // Iniciar redimensionamento arrastando o separador da coluna
+  const iniciarRedimensionamento = (colKey, e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const startX = e.clientX;
+    const startWidth = colWidths[colKey] || COLUNAS_PADRAO[colKey];
+    const tableElem = document.getElementById("tabela-np-tv");
+    const totalWidth = tableElem ? tableElem.getBoundingClientRect().width : window.innerWidth;
+
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+
+    const onMouseMove = (ev) => {
+      const deltaX = ev.clientX - startX;
+      const deltaPercent = (deltaX / totalWidth) * 100;
+      const newWidth = Math.max(8, Math.min(65, Math.round((startWidth + deltaPercent) * 10) / 10));
+
+      setColWidths((prev) => {
+        const next = { ...prev, [colKey]: newWidth };
+        try {
+          localStorage.setItem("np_col_widths_v3", JSON.stringify(next));
+        } catch { }
+        return next;
+      });
+    };
+
+    const onMouseUp = () => {
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-tr from-[#05070d] via-[#0b101b] to-[#04060a] text-white flex flex-col font-sans select-none">
-      {/* ── BARRA SUPERIOR DE UTILIDADES (Legível e com relógio de NOC) ── */}
-      <div className="bg-black/50 border-b border-white/10 px-3 sm:px-6 py-2 flex items-center justify-between text-xs sm:text-sm backdrop-blur-md">
+    <div className="min-h-screen bg-gradient-to-tr from-[#05070d] via-[#0b101b] to-[#04060a] text-white flex flex-col font-sans select-none w-full">
+      {/* ── BARRA SUPERIOR DE UTILIDADES ── */}
+      <div className="bg-black/40 border-b border-white/10 px-2 sm:px-4 py-1.5 flex items-center justify-between text-xs backdrop-blur-md w-full">
         <div className="flex items-center gap-3">
           <Link
             to="/notificacoes"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 hover:text-white transition-all text-xs sm:text-sm border border-white/10"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-all text-[11px] sm:text-xs border border-white/10"
             title="Voltar para Gestão de N.P."
           >
-            <ArrowLeft size={16} />
-            <span className="font-semibold">Voltar</span>
+            <ArrowLeft size={13} />
+            <span className="hidden sm:inline">Voltar</span>
           </Link>
-          <span className="text-white/20">|</span>
-          <span className="text-primary font-mono text-xs sm:text-sm tracking-wider font-bold">
-            NOTIFICAÇÕES DE PARADA — PAINEL NOC
+          <span className="text-white/20 hidden sm:inline">|</span>
+          <span className="text-primary font-mono text-[11px] sm:text-xs tracking-wider font-bold">
+            NOTIFICAÇÕES DE PARADA
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {/* Relógio Digital da Barra Superior */}
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/40 border border-white/10 text-white/80 font-mono text-xs sm:text-sm">
+        <div className="flex items-center gap-2">
+          {/* Botão Resetar Larguras */}
+          <button
+            onClick={resetarLarguras}
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-all text-[11px] border border-white/10 cursor-pointer"
+            title="Restaurar tamanho padrão das colunas"
+          >
+            <RotateCcw size={11} />
+            <span className="hidden xl:inline">Resetar Colunas</span>
+          </button>
+
+          {/* Relógio em Tempo Real */}
+          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-white/90 font-mono text-xs">
             <span className="text-primary font-bold">HORA:</span>
-            <span>{dataReferencia.toLocaleTimeString("pt-BR")}</span>
+            <span className="font-bold">{dataReferencia.toLocaleTimeString("pt-BR")}</span>
           </div>
 
+          {/* Refresh Manual */}
           <button
             onClick={() => carregarDados(false)}
             disabled={isRefreshing}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 hover:text-white transition-all cursor-pointer disabled:opacity-40 text-xs sm:text-sm font-mono border border-white/10"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-all cursor-pointer disabled:opacity-40 text-[11px] sm:text-xs font-mono border border-white/10"
             title="Sincronizar agora"
           >
             <RefreshCcw
-              size={14}
+              size={12}
               className={isRefreshing ? "animate-spin text-primary" : ""}
             />
-            <span>Refresh</span>
-            <span className="text-xs text-primary font-bold">30s</span>
+            <span className="hidden sm:inline">Refresh</span>
+            <span className="text-[10px] text-primary font-bold">30s</span>
           </button>
 
+          {/* Tela Cheia */}
           <button
             onClick={toggleFullscreen}
-            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 hover:text-white transition-all cursor-pointer border border-white/10"
+            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-all cursor-pointer border border-white/10"
             title={isFullscreen ? "Sair da tela cheia" : "Tela cheia"}
           >
-            {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
         </div>
       </div>
 
-      {/* ── CONTEÚDO PRINCIPAL (DASHBOARD OTIMIZADO PARA TV) ── */}
-      <main className="flex-1 p-3 sm:p-5 md:p-6 xl:p-8 2xl:p-10 flex flex-col gap-3 sm:gap-4 max-w-[1920px] mx-auto w-full">
-        {/* ── CARD SUPERIOR: Total de Clientes Impactados (Alto contraste e tamanho visual para distância) ── */}
-        <section className="relative rounded-2xl bg-[#0b101b]/90 border border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.5)] backdrop-blur-md py-3 sm:py-5 px-4 flex flex-col items-center justify-center">
-          {/* Número Gigante Central */}
+      {/* ── CONTEÚDO PRINCIPAL (100% DA LARGURA DA TELA) ── */}
+      <main className="flex-1 px-2 sm:px-4 py-2 sm:py-3 flex flex-col gap-2.5 w-full">
+        {/* ── CARD SUPERIOR: Total de Clientes Impactados ── */}
+        <section className="relative rounded-2xl bg-[#0b101b]/80 border border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.5)] backdrop-blur-md py-2.5 sm:py-3 px-4 flex flex-col items-center justify-center w-full">
           <div
-            className="font-black font-mono text-emerald-400 tabular-nums tracking-tight my-0.5"
+            className="font-semibold font-mono text-emerald-500 tabular-nums tracking-tight my-0.5 leading-none"
             style={{
-              fontSize: "clamp(56px, 6vw, 100px)",
-              lineHeight: 1,
-              textShadow: "0 0 40px rgba(16, 185, 129, 0.4)",
+              fontSize: "clamp(48px, 5.5vw, 84px)",
+              textShadow: "0 0 35px rgba(0, 206, 209, 0.35)",
             }}
           >
             {isLoading ? "…" : totalClientes.toLocaleString("pt-BR")}
           </div>
 
-          {/* Legenda Clientes Impactados */}
           <p
-            className="text-white font-bold uppercase tracking-widest mt-1"
-            style={{ fontSize: "clamp(16px, 1.3vw, 24px)" }}
+            className="text-white font-semibold uppercase tracking-widest mt-0.5"
+            style={{ fontSize: "clamp(12px, 1vw, 18px)" }}
           >
             clientes impactados
           </p>
         </section>
 
-        {/* ── TABELA (Fundo claro, letras escuras de alto contraste, sem quebras de linha e letras grandes) ── */}
+        {/* ── TABELA NOC (COLUNAS ARRASTÁVEIS, FONTE AUMENTADA E ALTO CONTRASTE) ── */}
         <section className="w-full rounded-2xl overflow-hidden border border-[#234570] shadow-2xl bg-[#091a33]">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4 text-white/60">
-              <Loader2 size={40} className="animate-spin text-primary" />
-              <span className="text-base sm:text-lg font-mono">
+            <div className="flex flex-col items-center justify-center py-16 sm:py-20 gap-3 text-white/50">
+              <Loader2 size={32} className="animate-spin text-primary" />
+              <span className="text-xs sm:text-sm xl:text-base font-mono">
                 Carregando notificações de parada...
               </span>
             </div>
           ) : ativas.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 sm:py-28 gap-4 bg-[#0a1b32]">
-              <div className="p-5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30">
-                <CheckCircle2 size={56} className="text-emerald-400" />
+            <div className="flex flex-col items-center justify-center py-14 sm:py-20 gap-3 bg-[#0a1b32] w-full">
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
+                <CheckCircle2 size={40} className="text-emerald-400" />
               </div>
               <p
-                className="text-white font-black uppercase tracking-wider text-center"
-                style={{ fontSize: "clamp(22px, 2.2vw, 40px)" }}
+                className="text-white font-bold uppercase tracking-wider"
+                style={{ fontSize: "clamp(14px, 1.6vw, 24px)" }}
               >
                 Nenhuma parada de rede ativa no momento
               </p>
-              <p
-                className="text-white/60 font-mono text-center"
-                style={{ fontSize: "clamp(15px, 1.2vw, 22px)" }}
-              >
+              <p className="text-white/40 text-xs sm:text-sm font-mono">
                 Todos os circuitos e serviços operando normalmente.
               </p>
             </div>
           ) : (
             <div className="overflow-x-auto w-full custom-scrollbar">
-              <table
-                className="w-full border-collapse table-fixed"
-                style={{ minWidth: "1280px" }}
-              >
-                {/* ── Cabeçalho Moderno e Legível à Distância ── */}
+              <table id="tabela-np-tv" className="w-full border-collapse">
+                <colgroup>
+                  <col style={{ width: `${colWidths.descricao || 44}%` }} />
+                  <col style={{ width: `${colWidths.parada || 15}%` }} />
+                  <col style={{ width: `${colWidths.status || 13}%` }} />
+                  <col style={{ width: `${colWidths.previsao || 17}%` }} />
+                  <col style={{ width: `${colWidths.clientes || 11}%` }} />
+                  <col style={{ width: `${colWidths.impactados || 0.5}%` }} />
+
+                </colgroup>
+
+                {/* ── Cabeçalho com Separadores Arrastáveis ── */}
                 <thead>
                   <tr
                     className="border-b-2 border-primary/40 text-slate-100"
@@ -216,143 +312,170 @@ export default function VisualizacaoNP() {
                         "linear-gradient(90deg, #0d172b 0%, #172947 50%, #0d172b 100%)",
                     }}
                   >
-                    {/* Descrição */}
-                    <th
-                      className="text-center font-extrabold text-white tracking-wider border-r border-white/10 select-none py-3.5 xl:py-4 px-4 whitespace-nowrap"
-                      style={{
-                        fontSize: "clamp(16px, 1.2vw, 26px)",
-                        width: "39%",
-                      }}
-                    >
-                      <div className="inline-flex items-center justify-center gap-2">
-                        <span>DESCRIÇÃO</span>
-                        <span className="text-sm text-primary">▾</span>
+                    {/* Descrição - Arrastável */}
+                    <th className="relative text-center font-bold text-white tracking-wider border-r border-white/10 select-none py-1.5 xl:py-2.5 px-2 sm:px-3">
+                      <div className="inline-flex items-center justify-center gap-1.5">
+                        <span style={{ fontSize: "clamp(14px, 1.1vw, 20px)" }}>DESCRIÇÃO</span>
+                        <span className="text-[10px] sm:text-xs text-primary">▾</span>
+                      </div>
+                      <div
+                        onMouseDown={(e) => iniciarRedimensionamento("descricao", e)}
+                        className="absolute right-0 top-0 bottom-0 w-3.5 cursor-col-resize hover:bg-primary/50 active:bg-primary z-20 flex items-center justify-center select-none"
+                        title="Clique e arraste para redimensionar"
+                      >
+                        <div className="w-[2px] h-3/5 bg-white/30 hover:bg-primary transition-colors" />
                       </div>
                     </th>
 
-                    {/* Parada */}
-                    <th
-                      className="text-center font-extrabold text-white tracking-wider border-r border-white/10 select-none py-3.5 xl:py-4 px-3 whitespace-nowrap"
-                      style={{
-                        fontSize: "clamp(16px, 1.2vw, 26px)",
-                        width: "17%",
-                      }}
-                    >
-                      <div className="inline-flex items-center justify-center gap-2">
-                        <span>PARADA</span>
-                        <span className="text-sm text-primary">▾</span>
+                    {/* Parada - Arrastável */}
+                    <th className="relative text-center font-bold text-white tracking-wider border-r border-white/10 select-none py-1.5 xl:py-2.5 px-2 sm:px-3">
+                      <div className="inline-flex items-center justify-center gap-1.5">
+                        <span style={{ fontSize: "clamp(14px, 1.1vw, 20px)" }}>PARADA</span>
+                        <span className="text-[10px] sm:text-xs text-primary">▾</span>
+                      </div>
+                      <div
+                        onMouseDown={(e) => iniciarRedimensionamento("parada", e)}
+                        className="absolute right-0 top-0 bottom-0 w-3.5 cursor-col-resize hover:bg-primary/50 active:bg-primary z-20 flex items-center justify-center select-none"
+                        title="Clique e arraste para redimensionar"
+                      >
+                        <div className="w-[2px] h-3/5 bg-white/30 hover:bg-primary transition-colors" />
                       </div>
                     </th>
 
-                    {/* Status */}
-                    <th
-                      className="text-center font-extrabold text-white tracking-wider border-r border-white/10 select-none py-3.5 xl:py-4 px-3 whitespace-nowrap"
-                      style={{
-                        fontSize: "clamp(16px, 1.2vw, 26px)",
-                        width: "11%",
-                      }}
-                    >
-                      <div className="inline-flex items-center justify-center gap-2">
-                        <span>STATUS</span>
-                        <span className="text-sm text-primary">▾</span>
+                    {/* Status - Arrastável */}
+                    <th className="relative text-center font-bold text-white tracking-wider border-r border-white/10 select-none py-1.5 xl:py-2.5 px-2 sm:px-3">
+                      <div className="inline-flex items-center justify-center gap-1.5">
+                        <span style={{ fontSize: "clamp(14px, 1.1vw, 20px)" }}>STATUS</span>
+                        <span className="text-[10px] sm:text-xs text-primary">▾</span>
+                      </div>
+                      <div
+                        onMouseDown={(e) => iniciarRedimensionamento("status", e)}
+                        className="absolute right-0 top-0 bottom-0 w-3.5 cursor-col-resize hover:bg-primary/50 active:bg-primary z-20 flex items-center justify-center select-none"
+                        title="Clique e arraste para redimensionar"
+                      >
+                        <div className="w-[2px] h-3/5 bg-white/30 hover:bg-primary transition-colors" />
                       </div>
                     </th>
 
-                    {/* Previsão */}
-                    <th
-                      className="text-center font-extrabold text-white tracking-wider border-r border-white/10 select-none py-3.5 xl:py-4 px-3 whitespace-nowrap"
-                      style={{
-                        fontSize: "clamp(16px, 1.2vw, 26px)",
-                        width: "17%",
-                      }}
-                    >
-                      <div className="inline-flex items-center justify-center gap-2">
-                        <span>PREVISÃO</span>
-                        <span className="text-sm text-primary">▾</span>
+                    {/* Previsão - Arrastável */}
+                    <th className="relative text-center font-bold text-white tracking-wider border-r border-white/10 select-none py-1.5 xl:py-2.5 px-2 sm:px-3">
+                      <div className="inline-flex items-center justify-center gap-1.5">
+                        <span style={{ fontSize: "clamp(14px, 1.1vw, 20px)" }}>PREVISÃO</span>
+                        <span className="text-[10px] sm:text-xs text-primary">▾</span>
+                      </div>
+                      <div
+                        onMouseDown={(e) => iniciarRedimensionamento("previsao", e)}
+                        className="absolute right-0 top-0 bottom-0 w-3.5 cursor-col-resize hover:bg-primary/50 active:bg-primary z-20 flex items-center justify-center select-none"
+                        title="Clique e arraste para redimensionar"
+                      >
+                        <div className="w-[2px] h-3/5 bg-white/30 hover:bg-primary transition-colors" />
                       </div>
                     </th>
 
                     {/* Clientes Impactados */}
-                    <th
-                      className="text-center font-extrabold text-white tracking-wider select-none py-3.5 xl:py-4 px-3 whitespace-nowrap"
-                      style={{
-                        fontSize: "clamp(16px, 1.2vw, 26px)",
-                        width: "16%",
-                      }}
-                    >
-                      <div className="inline-flex items-center justify-center gap-2">
-                        <span>CLIENTES IMPACTADOS</span>
-                        <span className="text-sm text-primary">▾</span>
+
+
+
+                    <th className="relative text-center font-bold text-white tracking-wider select-none py-1.5 xl:py-2.5 px-2 sm:px-3">
+                      <div className="inline-flex items-center justify-center gap-1.5">
+                        <span style={{ fontSize: "clamp(14px, 1.1vw, 20px)" }}>IMPACTADOS</span>
+                        <span className="text-[10px] sm:text-xs text-primary">▾</span>
+                      </div>
+                      <div
+                        onMouseDown={(e) => iniciarRedimensionamento("previsao", e)}
+                        className="absolute right-0 top-0 bottom-0 w-3.5 cursor-col-resize hover:bg-primary/50 active:bg-primary z-20 flex items-center justify-center select-none"
+                        title="Clique e arraste para redimensionar"
+                      >
+                        <div className="w-[2px] h-3/5 bg-white/30 hover:bg-primary transition-colors" />
                       </div>
                     </th>
                   </tr>
                 </thead>
 
-                {/* ── Linhas da Tabela (Sem quebra de linha, fonte aumentada e alto contraste para TV) ── */}
+                {/* ── Linhas da Tabela (Fundo Claro com Letras Escuras e Alto Contraste) ── */}
                 <tbody className="bg-[#b8bfcd]">
                   {ativas.map((notif) => {
                     const status = calcularStatusPrazo(notif, dataReferencia);
                     const clientes = Number(notif.clientes_afetados) || 0;
                     const isExpirada = status.isExpirada;
+                    const isExpandido = expandidoId === notif.id;
 
                     return (
                       <tr
                         key={notif.id}
-                        className="border-b-2 border-[#838c9e] hover:brightness-95 transition-colors"
+                        className="border-b border-[#9ca3af] hover:brightness-95 transition-colors"
                       >
-                        {/* Descrição em Texto Escuro, Caixa Alta e Sem Quebra */}
+                        {/* Descrição em Texto Escuro e Caixa Alta com Expansor */}
                         <td
-                          className="text-center font-extrabold text-[#0a1122] uppercase tracking-wide border-r-2 border-[#9ca3af]/60 px-4 py-3.5 sm:py-4 xl:py-5 whitespace-nowrap overflow-hidden text-ellipsis"
+                          className="text-left font-semibold text-[#0f172a] uppercase tracking-tight border-r border-[#9ca3af]/60 px-2 sm:px-3 py-1.5 sm:py-2.5 max-w-0"
                           style={{
-                            fontSize: "clamp(18px, 1.4vw, 30px)",
+                            fontSize: "clamp(15px, 1.2vw, 20px)",
                             lineHeight: "1.2",
                           }}
-                          title={notif.descricao}
                         >
-                          <span className="block truncate">{notif.descricao || "—"}</span>
+                          <div className="flex items-center justify-between gap-1.5 w-full">
+                            <span
+                              title={notif.descricao}
+                              className={`leading-snug ${!isExpandido
+                                ? "truncate block"
+                                : "whitespace-normal break-words block"
+                                }`}
+                            >
+                              {notif.descricao || "—"}
+                            </span>
+                            {notif.descricao && notif.descricao.length > 25 && (
+                              <button
+                                onClick={() => toggleExpand(notif.id)}
+                                className="p-1 rounded text-primary hover:text-primary/70 hover:bg-black/10 shrink-0 cursor-pointer transition-colors"
+                                title={isExpandido ? "Recolher texto" : "Expandir texto completo"}
+                              >
+                                {isExpandido ? (
+                                  <ChevronUp size={16} strokeWidth={2.5} />
+                                ) : (
+                                  <ChevronDown size={16} strokeWidth={2.5} />
+                                )}
+                              </button>
+                            )}
+                          </div>
                         </td>
 
-                        {/* Data e Hora de Parada - Monospace e Sem Quebra */}
+                        {/* Data e Hora de Parada */}
                         <td
-                          className="text-center font-bold text-[#0f172a] font-mono whitespace-nowrap border-r-2 border-[#9ca3af]/60 px-3 py-3.5 sm:py-4 xl:py-5"
+                          className="text-center font-semibold text-[#1e293b] font-mono whitespace-nowrap border-r border-[#9ca3af]/60 px-2 sm:px-3 py-2 sm:py-3 xl:py-3.5"
                           style={{
-                            fontSize: "clamp(16px, 1.25vw, 28px)",
-                            letterSpacing: "0.02em",
+                            fontSize: "clamp(14px, 1.1vw, 20px)",
                           }}
                         >
                           {formatarDataHoraCompleta(notif.data_hora_parada)}
                         </td>
 
-                        {/* Bloco de Status Sólido (Vermelho ou Verde Vivo) - Sem Quebra */}
+                        {/* Bloco de Status Sólido (Verde Vivo ou Vermelho Vivo) */}
                         <td
-                          className={`text-center font-black uppercase whitespace-nowrap text-white border-r-2 border-[#9ca3af]/60 px-3 py-3.5 sm:py-4 xl:py-5 ${
-                            isExpirada ? "bg-[#dc2626]" : "bg-[#16a34a]"
-                          }`}
+                          className={`text-center font-bold uppercase whitespace-nowrap text-white border-r border-[#9ca3af]/60 px-2 sm:px-3 py-2 sm:py-3 xl:py-3.5 ${isExpirada ? "bg-[#ef4444]" : "bg-[#22c55e]"
+                            }`}
                           style={{
-                            fontSize: "clamp(16px, 1.25vw, 28px)",
-                            letterSpacing: "0.08em",
-                            textShadow: "0 1px 3px rgba(0,0,0,0.4)",
+                            fontSize: "clamp(14px, 1.1vw, 20px)",
+                            letterSpacing: "0.06em",
                           }}
                         >
                           {isExpirada ? "EXPIRADO" : "NO PRAZO"}
                         </td>
 
-                        {/* Data e Hora de Previsão - Monospace e Sem Quebra */}
+                        {/* Data e Hora de Previsão */}
                         <td
-                          className="text-center font-bold text-[#0f172a] font-mono whitespace-nowrap border-r-2 border-[#9ca3af]/60 px-3 py-3.5 sm:py-4 xl:py-5"
+                          className="text-center font-semibold text-[#1e293b] font-mono whitespace-nowrap border-r border-[#9ca3af]/60 px-2 sm:px-3 py-2 sm:py-3 xl:py-3.5"
                           style={{
-                            fontSize: "clamp(16px, 1.25vw, 28px)",
-                            letterSpacing: "0.02em",
+                            fontSize: "clamp(14px, 1.1vw, 20px)",
                           }}
                         >
                           {formatarDataHoraCompleta(notif.previsao_normalizacao)}
                         </td>
 
-                        {/* Total de Clientes Impactados - Monospace Gigante e Sem Quebra */}
+                        {/* Total de Clientes Impactados */}
                         <td
-                          className="text-center font-black text-[#0a1122] font-mono whitespace-nowrap px-3 py-3.5 sm:py-4 xl:py-5"
+                          className="text-center font-bold text-[#0f172a] font-mono px-2 sm:px-3 py-2 sm:py-3 xl:py-3.5 whitespace-nowrap"
                           style={{
-                            fontSize: "clamp(20px, 1.7vw, 38px)",
+                            fontSize: "clamp(18px, 1.4vw, 28px)",
                           }}
                         >
                           {clientes.toLocaleString("pt-BR")}

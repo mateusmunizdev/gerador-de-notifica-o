@@ -39,7 +39,6 @@ export async function buscarNotificacoesAtivas() {
       clientes_afetados,
       status,
       encerrada_em,
-      descricao_normalizacao,
       criada_por,
       created_at,
       updated_at,
@@ -82,7 +81,8 @@ export async function buscarNotificacoesAtivas() {
  * Busca notificações encerradas (ordena pelas mais recentemente finalizadas)
  */
 export async function buscarNotificacoesEncerradas() {
-  const { data, error } = await supabase
+  // Tentar primeiro com a coluna descricao_normalizacao
+  const res = await supabase
     .from("notificacoes_parada")
     .select(`
       id,
@@ -107,12 +107,41 @@ export async function buscarNotificacoesEncerradas() {
     .eq("status", "encerrada")
     .order("encerrada_em", { ascending: false });
 
-  if (error) {
-    console.error("Erro ao buscar notificações encerradas:", error);
-    throw error;
+  if (!res.error) {
+    return res.data || [];
   }
 
-  return data || [];
+  // Fallback caso a coluna ainda não exista na tabela do Supabase
+  const fallback = await supabase
+    .from("notificacoes_parada")
+    .select(`
+      id,
+      numero,
+      data_hora_parada,
+      descricao,
+      motivo_id,
+      previsao_normalizacao,
+      clientes_afetados,
+      status,
+      encerrada_em,
+      criada_por,
+      encerrada_por,
+      created_at,
+      updated_at,
+      motivos_parada (
+        id,
+        nome
+      )
+    `)
+    .eq("status", "encerrada")
+    .order("encerrada_em", { ascending: false });
+
+  if (fallback.error) {
+    console.error("Erro ao buscar notificações encerradas:", fallback.error);
+    throw fallback.error;
+  }
+
+  return fallback.data || [];
 }
 
 /**
