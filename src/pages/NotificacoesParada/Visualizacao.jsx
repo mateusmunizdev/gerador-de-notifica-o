@@ -79,10 +79,10 @@ export default function VisualizacaoNP() {
   const [cardExpandidoId, setCardExpandidoId] = useState(null);
 
   const toggleCardExpand = (id) => {
-    setCardsExpandidos((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setCardExpandidoId((prev) => (prev === id ? null : id));
+
+
+
   };
 
   // Larguras das colunas em porcentagem (arrastáveis)
