@@ -127,41 +127,69 @@ export function calcularStatusPrazo(notificacao, dataReferencia = new Date()) {
 
 /**
  * Gera texto padrão para comunicação no WhatsApp / NOC
+ * seguindo a nova estrutura padronizada com seções e campos independentes.
  */
 export function formatarTextoNotificacaoParaCopia(notificacao) {
   if (!notificacao) return "";
 
   const motivoNome = notificacao.motivos_parada?.nome || notificacao.motivo || "Não informado";
-  const num = notificacao.numero ? `#${notificacao.numero}` : "S/N";
   const inicio = formatarDataHora(notificacao.data_hora_parada);
   const previsao = formatarDataHora(notificacao.previsao_normalizacao);
-  const statusPrazo = calcularStatusPrazo(notificacao);
+  const statusPrazoObj = calcularStatusPrazo(notificacao);
 
-  let cabecalho = "⚠️ NOTIFICAÇÃO DE PARADA DE REDE (N.P.)";
+  // Status da atividade: EM ANDAMENTO | ENCERRADA | CANCELADA
+  let statusAtividade = "EM ANDAMENTO";
   if (notificacao.status === "encerrada") {
-    cabecalho = "✅ SERVIÇO NORMALIZADO - PARADA ENCERRADA";
-  } else if (statusPrazo.isExpirada) {
-    cabecalho = "🚨 ALERTA: PARADA DE REDE EM ATRASO (N.P.)";
+    statusAtividade = "ENCERRADA";
+  } else if (notificacao.status === "cancelada") {
+    statusAtividade = "CANCELADA";
+  } else if (notificacao.status === "ativa") {
+    statusAtividade = "EM ANDAMENTO";
+  } else if (typeof notificacao.status === "string" && notificacao.status.trim()) {
+    statusAtividade = notificacao.status.toUpperCase();
   }
 
-  let texto = `${cabecalho}\n\n`;
-  texto += `Identificador: N.P. ${num}\n`;
-  texto += `Motivo: ${motivoNome}\n`;
-  texto += `Clientes afetados: ${notificacao.clientes_afetados != null ? Number(notificacao.clientes_afetados).toLocaleString("pt-BR") : "Não informado"}\n`;
-  texto += `Início da parada: ${inicio}\n`;
-  texto += `Previsão de normalização: ${previsao}\n`;
-  texto += `Status: ${notificacao.status === "encerrada" ? "Encerrada" : statusPrazo.label.toUpperCase()}\n`;
-
+  // Status do prazo: NO PRAZO | ATRASADO (ou "—" se cancelada)
+  let statusPrazo = "NO PRAZO";
   if (notificacao.status === "encerrada") {
+    statusPrazo = "NO PRAZO";
+  } else if (notificacao.status === "cancelada") {
+    statusPrazo = "—";
+  } else if (statusPrazoObj.isExpirada) {
+    statusPrazo = "ATRASADO";
+  } else {
+    statusPrazo = "NO PRAZO";
+  }
+
+  const clientesQtd =
+    notificacao.clientes_afetados != null && notificacao.clientes_afetados !== ""
+      ? Number(notificacao.clientes_afetados).toLocaleString("pt-BR")
+      : "Não informado";
+
+  const descricao = (notificacao.descricao || "").trim();
+
+  let texto = `⚠️ NOTIFICAÇÃO DE PARADA DE REDE ⚠️\n\n`;
+  texto += `DESCRIÇÃO: ${descricao}\n\n`;
+  texto += `DETALHES DA ATIVIDADE\n`;
+  texto += `- Motivo: ${motivoNome}\n`;
+  texto += `- Clientes afetados: ${clientesQtd}\n`;
+  texto += `- Início da parada: ${inicio}\n`;
+  texto += `- Previsão de normalização: ${previsao}\n`;
+  texto += `ACOMPANHAMENTO:\n`;
+  texto += `- Status da atividade: ${statusAtividade}\n`;
+  texto += `- Status do prazo: ${statusPrazo}\n`;
+  texto += `- Supervisor:\n`;
+
+  // Se estiver encerrada e possuir informações de normalização adicionais, inclui de forma organizada
+  if (notificacao.status === "encerrada" && (notificacao.encerrada_em || notificacao.descricao_normalizacao)) {
+    texto += `\nNORMALIZAÇÃO\n`;
     if (notificacao.encerrada_em) {
-      texto += `Encerrada em: ${formatarDataHora(notificacao.encerrada_em)}\n`;
+      texto += `- Concluída em: ${formatarDataHora(notificacao.encerrada_em)}\n`;
     }
     if (notificacao.descricao_normalizacao) {
-      texto += `\nNormalização:\n${notificacao.descricao_normalizacao}\n`;
+      texto += `- Detalhes da normalização: ${notificacao.descricao_normalizacao}\n`;
     }
   }
-
-  texto += `\nDescrição / Impacto:\n${notificacao.descricao}\n`;
 
   return texto;
 }

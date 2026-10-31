@@ -65,7 +65,7 @@ export default function VisualizacaoNP() {
     try {
       const saved = localStorage.getItem("np_visualizacao_modo");
       if (saved === "cards" || saved === "tabela") return saved;
-    } catch {}
+    } catch { }
     return "tabela";
   });
 
@@ -73,13 +73,16 @@ export default function VisualizacaoNP() {
     setModoVisualizacao(modo);
     try {
       localStorage.setItem("np_visualizacao_modo", modo);
-    } catch {}
+    } catch { }
   };
 
   const [cardExpandidoId, setCardExpandidoId] = useState(null);
 
   const toggleCardExpand = (id) => {
-    setCardExpandidoId((prev) => (prev === id ? null : id));
+    setCardsExpandidos((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
   };
 
   // Larguras das colunas em porcentagem (arrastáveis)
@@ -232,11 +235,10 @@ export default function VisualizacaoNP() {
           <div className="flex items-center p-0.5 bg-black/60 border border-white/15 rounded-xl">
             <button
               onClick={() => handleModoChange("tabela")}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
-                modoVisualizacao === "tabela"
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${modoVisualizacao === "tabela"
                   ? "bg-primary text-black shadow-md shadow-primary/20"
                   : "text-white/60 hover:text-white"
-              }`}
+                }`}
               title="Visualizar em Tabela"
             >
               <List size={13} />
@@ -244,11 +246,10 @@ export default function VisualizacaoNP() {
             </button>
             <button
               onClick={() => handleModoChange("cards")}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
-                modoVisualizacao === "cards"
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${modoVisualizacao === "cards"
                   ? "bg-primary text-black shadow-md shadow-primary/20"
                   : "text-white/60 hover:text-white"
-              }`}
+                }`}
               title="Visualizar em Cards Compactos"
             >
               <LayoutGrid size={13} />
@@ -362,11 +363,10 @@ export default function VisualizacaoNP() {
                 return (
                   <div
                     key={notif.id}
-                    className={`rounded-2xl border-2 transition-all duration-200 flex flex-col p-3.5 sm:p-4 shadow-xl ${
-                      isExpirada
+                    className={`rounded-2xl border-2 transition-all duration-200 flex flex-col p-3.5 sm:p-4 shadow-xl ${isExpirada
                         ? "bg-[#8b1515] border-red-400/90 text-white shadow-red-950/40"
                         : "bg-[#145a32] border-emerald-400/90 text-white shadow-emerald-950/40"
-                    }`}
+                      }`}
                   >
                     {/* Topo do Card: Número da NP + Badge de Prazo/Expirado + Setinha */}
                     <div className="flex items-center justify-between gap-2">
@@ -375,11 +375,10 @@ export default function VisualizacaoNP() {
                           NP #{notif.numero || String(notif.id).slice(0, 5)}
                         </span>
                         <span
-                          className={`font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg uppercase tracking-wider shrink-0 shadow-sm ${
-                            isExpirada
+                          className={`font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg uppercase tracking-wider shrink-0 shadow-sm ${isExpirada
                               ? "bg-white text-red-900"
                               : "bg-white text-emerald-900"
-                          }`}
+                            }`}
                         >
                           {isExpirada ? "EXPIRADO" : "NO PRAZO"}
                         </span>
@@ -402,9 +401,8 @@ export default function VisualizacaoNP() {
                     <div className="mt-3 min-w-0">
                       <p
                         title={notif.descricao}
-                        className={`text-sm sm:text-base font-bold text-white tracking-wide leading-snug ${
-                          isCardExpandido ? "whitespace-normal break-words" : "truncate"
-                        }`}
+                        className={`text-sm sm:text-base font-bold text-white tracking-wide leading-snug ${isCardExpandido ? "whitespace-normal break-words" : "truncate"
+                          }`}
                       >
                         {notif.descricao || "Sem descrição"}
                       </p>
