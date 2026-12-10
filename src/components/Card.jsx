@@ -114,8 +114,8 @@ const Card = () => {
 
     const linhasDesk = [
       cabecalho,
-      `${saudacoes()}, por gentileza realizar a tratativa da ocorrência acima:`,
       ...(oltValor ? [`OLT: ${oltValor}`] : []),
+      `${saudacoes()}, por gentileza realizar a tratativa da ocorrência acima:`,
       `Localização: ${localizacao}`,
       `Clientes afetados: ${qtdAfetados}`,
       ...(observacao !== "" ? [`Observação: ${observacao}`] : []),
