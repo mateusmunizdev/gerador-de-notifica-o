@@ -19,6 +19,7 @@ import {
   Tag,
   Network,
   User,
+  Server,
 } from "lucide-react";
 
 const Card = () => {
@@ -34,8 +35,11 @@ const Card = () => {
   const [qtdAfetados, setQtdAfetados] = useState("");
   const [observacao, setObservacao] = useState("");
   const [setor, setSetor] = useState("");
+  const [olt, setOlt] = useState("");
 
   const [descricaoTelegram, setDescricaoTelegram] = useState("");
+  const [tipoConexaoBitrix, setTipoConexaoBitrix] = useState("");
+  const [oltBitrix, setOltBitrix] = useState("");
   const [chamado, setChamado] = useState("");
   const [protocolo, setProtocolo] = useState("");
   const [status, setStatus] = useState("");
@@ -55,11 +59,14 @@ const Card = () => {
     setQtdAfetados("");
     setObservacao("");
     setSetor("");
+    setOlt("");
     setErrors({});
   };
 
   const limparTelegram = () => {
     setDescricaoTelegram("");
+    setTipoConexaoBitrix("");
+    setOltBitrix("");
     setChamado("");
     setProtocolo("");
     setStatus("");
@@ -103,27 +110,23 @@ const Card = () => {
       return;
     }
 
-    let cardDesk = "";
+    const oltValor = tipoConexao === "fibra" ? olt.trim() : "";
 
-    if (observacao === "") {
-      cardDesk =
-        `${cabecalho}\n` +
-        `${saudacoes()}, por gentileza realizar a tratativa da ocorrência acima:\n` +
-        `Localização: ${localizacao}\n` +
-        `Clientes afetados: ${qtdAfetados}\n` +
-        `Evidências em anexo:`;
-    } else {
-      cardDesk =
-        `${cabecalho}\n` +
-        `${saudacoes()}, por gentileza realizar a tratativa da ocorrência acima:\n` +
-        `Localização: ${localizacao}\n` +
-        `Clientes afetados: ${qtdAfetados}\n` +
-        `Observação: ${observacao}\n` +
-        `Evidências em anexo:`;
-    }
+    const linhasDesk = [
+      cabecalho,
+      `${saudacoes()}, por gentileza realizar a tratativa da ocorrência acima:`,
+      ...(oltValor ? [`OLT: ${oltValor}`] : []),
+      `Localização: ${localizacao}`,
+      `Clientes afetados: ${qtdAfetados}`,
+      ...(observacao !== "" ? [`Observação: ${observacao}`] : []),
+      `Evidências em anexo:`,
+    ];
+    const cardDesk = linhasDesk.join("\n");
 
     setCardDesk(cardDesk);
     setDescricaoTelegram(cabecalho);
+    setTipoConexaoBitrix(tipoConexao);
+    setOltBitrix(oltValor);
     setClientesAfetados(qtdAfetados);
     limparFormsDesk();
     toast.success("Desk gerado com sucesso!");
@@ -146,26 +149,18 @@ const Card = () => {
       return;
     }
 
-    let cardTelegram = ``;
+    const oltBitrixValor = tipoConexaoBitrix === "fibra" ? oltBitrix.trim() : "";
 
-    if (chamado === "SIM") {
-      cardTelegram = `
-DESCRIÇÃO: ${descricaoTelegram}
-CHAMADO: ${chamado}
-PROTOCOLO: ${protocolo}
-STATUS: ${status}
-CLIENTES AFETADOS: ${clientesAfetados}
-SUPERVISOR: @
-`.trim();
-    } else {
-      cardTelegram = `
-DESCRIÇÃO: ${descricaoTelegram}
-CHAMADO: ${chamado}
-STATUS: ${status}
-CLIENTES AFETADOS: ${clientesAfetados}
-SUPERVISOR:
-`.trim();
-    }
+    const linhasTelegram = [
+      `DESCRIÇÃO: ${descricaoTelegram}`,
+      ...(oltBitrixValor ? [`OLT: ${oltBitrixValor}`] : []),
+      `CHAMADO: ${chamado}`,
+      ...(chamado === "SIM" ? [`PROTOCOLO: ${protocolo}`] : []),
+      `STATUS: ${status}`,
+      `CLIENTES AFETADOS: ${clientesAfetados}`,
+      chamado === "SIM" ? `SUPERVISOR: @` : `SUPERVISOR:`,
+    ];
+    const cardTelegram = linhasTelegram.join("\n");
 
     setCardTelegram(cardTelegram);
     limparTelegram();
@@ -306,9 +301,15 @@ SUPERVISOR:
                       <select
                         value={tipoConexao}
                         onChange={(e) => {
-                          setTipoConexao(e.target.value);
+                          const valor = e.target.value;
+                          setTipoConexao(valor);
+                          setTipoConexaoBitrix(valor);
                           setRedeAfetada("");
                           setDescricaoRede("");
+                          if (valor !== "fibra") {
+                            setOlt("");
+                            setOltBitrix("");
+                          }
                           clearError("tipoConexao");
                         }}
                         className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${errors.tipoConexao ? errorClass : normalClass}`}
@@ -414,6 +415,23 @@ SUPERVISOR:
                           type="text"
                           placeholder="Exemplo: VJT AA.1.1.1 ... Online-5Ghz ...."
                           className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.descricaoRede ? errorClass : normalClass}`}
+                        />
+                      </label>
+                    )}
+
+                    {/* OLT (exibido apenas quando tipo de conexão for Fibra) */}
+                    {tipoConexao === "fibra" && (
+                      <label className="block group md:col-span-2">
+                        <div className="text-white font-semibold mb-1 flex items-center text-sm gap-2">
+                          <Server size={18} />
+                          <span>OLT</span>
+                        </div>
+                        <input
+                          value={olt}
+                          onChange={(e) => setOlt(e.target.value)}
+                          type="text"
+                          placeholder="Digite o nome da OLT..."
+                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${normalClass}`}
                         />
                       </label>
                     )}
@@ -553,6 +571,50 @@ SUPERVISOR:
                         className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${errors.descricaoTelegram ? errorClass : normalClass}`}
                       />
                     </label>
+
+                    {/* Tipo de Conexão */}
+                    <label className="block group md:col-span-2">
+                      <span className="text-white font-semibold mb-1 flex items-center text-sm gap-2">
+                        <EthernetPort size={18} />
+                        <span>Tipo de Conexão</span>
+                      </span>
+                      <select
+                        value={tipoConexaoBitrix}
+                        onChange={(e) => {
+                          const valor = e.target.value;
+                          setTipoConexaoBitrix(valor);
+                          if (valor !== "fibra") setOltBitrix("");
+                        }}
+                        className={`w-full p-2 text-sm rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 cursor-pointer ${normalClass}`}
+                      >
+                        <option value="" className="bg-slate-800">
+                          --Selecione--
+                        </option>
+                        <option value="fibra" className="bg-slate-800">
+                          Fibra
+                        </option>
+                        <option value="radio" className="bg-slate-800">
+                          Rádio
+                        </option>
+                      </select>
+                    </label>
+
+                    {/* OLT (exibido apenas quando tipo de conexão for Fibra) */}
+                    {tipoConexaoBitrix === "fibra" && (
+                      <label className="block group md:col-span-2">
+                        <span className="text-white font-semibold mb-1 flex items-center text-sm gap-2">
+                          <Server size={18} />
+                          <span>OLT</span>
+                        </span>
+                        <input
+                          value={oltBitrix}
+                          onChange={(e) => setOltBitrix(e.target.value)}
+                          type="text"
+                          placeholder="Digite o nome da OLT..."
+                          className={`w-full p-2 text-sm rounded-lg border text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 ${normalClass}`}
+                        />
+                      </label>
+                    )}
 
                     {/* Status N.P<label className="block group">
                       <span className="text-white font-semibold mb-1 flex items-center text-sm gap-2">
