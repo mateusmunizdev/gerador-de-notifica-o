@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { X, AlertCircle } from "lucide-react";
 
 const ModalConfirm = ({ isOpen, onClose, onConfirm, title, message, confirmText = "Confirmar", cancelText = "Cancelar", type = "danger", className = "" }) => {
@@ -9,8 +10,8 @@ const ModalConfirm = ({ isOpen, onClose, onConfirm, title, message, confirmText 
     primary: "from-primary to-blue-600 shadow-primary/20 text-white",
   };
 
-  return (
-    <div className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${className}`}>
+  return createPortal(
+    <div className={`fixed inset-0 z-[9999] flex items-center justify-center p-4 ${className}`}>
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
@@ -26,7 +27,7 @@ const ModalConfirm = ({ isOpen, onClose, onConfirm, title, message, confirmText 
             </div>
             <button 
               onClick={onClose}
-              className="text-white/40 hover:text-white transition-colors p-1"
+              className="text-white/40 hover:text-white transition-colors p-1 cursor-pointer"
             >
               <X size={20} />
             </button>
@@ -41,7 +42,7 @@ const ModalConfirm = ({ isOpen, onClose, onConfirm, title, message, confirmText 
         <div className="flex gap-3 p-6 pt-0">
           <button
             onClick={onClose}
-            className="flex-1 py-3 rounded-xl bg-white/5 text-white/70 font-semibold hover:bg-white/10 transition-all border border-white/5 active:scale-95"
+            className="flex-1 py-3 rounded-xl bg-white/5 text-white/70 font-semibold hover:bg-white/10 transition-all border border-white/5 active:scale-95 cursor-pointer"
           >
             {cancelText}
           </button>
@@ -50,13 +51,14 @@ const ModalConfirm = ({ isOpen, onClose, onConfirm, title, message, confirmText 
               onConfirm();
               onClose();
             }}
-            className="flex-1 py-3 rounded-xl bg-primary text-white font-semibold transition-all active:scale-95 hover:opacity-90"
+            className="flex-1 py-3 rounded-xl bg-primary text-white font-semibold transition-all active:scale-95 hover:opacity-90 cursor-pointer"
           >
             {confirmText}
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

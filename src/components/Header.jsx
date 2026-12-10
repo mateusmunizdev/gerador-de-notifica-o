@@ -13,9 +13,14 @@ const LogoutButton = ({ fullWidth = false }) => {
   const [showConfirm, setShowConfirm] = useState(false);
 
   const handleLogout = async () => {
-    await signOut();
-    toast.info("Sessão encerrada");
-    navigate("/login", { replace: true });
+    try {
+      await signOut();
+      toast.info("Sessão encerrada");
+      navigate("/login", { replace: true });
+    } catch (err) {
+      console.error("Erro ao encerrar sessão:", err);
+      toast.error("Não foi possível encerrar a sessão.");
+    }
   };
 
   return (
@@ -92,7 +97,7 @@ const Header = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-10 bg-slate-900/80 backdrop-blur-md border-b border-white/10 shadow-lg w-full overflow-hidden">
+    <header className="sticky top-0 z-30 bg-slate-900/80 backdrop-blur-md border-b border-white/10 shadow-lg w-full overflow-hidden">
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
 

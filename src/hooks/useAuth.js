@@ -37,8 +37,12 @@ export function useAuth() {
 
   const signOut = async () => {
     setLoading(true);
-    await supabase.auth.signOut();
-    setLoading(false);
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      setSession(null);
+      setLoading(false);
+    }
   };
 
   const resetPassword = async (email) => {
